@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>미래에서 온 엽서 · ASCII LAND</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10140f;color:#f6f1dd;font:14px system-ui;min-height:100svh;display:grid;place-items:center}
+main{width:min(94vw,calc((100svh - 155px)*16/9));min-width:min(94vw,620px)}
+header,footer,nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header,footer{justify-content:space-between;padding:16px 0}
+h1{font:normal 21px Georgia,serif;margin:0;letter-spacing:.03em}
+small{font:12px monospace;letter-spacing:.14em;color:#c3c9b4}
+i{color:#ff785b;font-style:normal;font-size:21px}
+section{aspect-ratio:16/9;overflow:hidden;position:relative;background:#11170f}
+canvas{width:100%;height:100%;display:block;transform-origin:0 0;touch-action:pinch-zoom;cursor:zoom-in}
+button{color:inherit;background:none;border:1px solid #ffffff38;border-radius:30px;padding:9px 15px;cursor:pointer;font:inherit}
+button:hover,button:focus-visible{background:#343e30}
+nav{gap:7px}input{width:110px;accent-color:#eb7456;vertical-align:middle}
+section:fullscreen{display:grid;place-items:center;background:#080b07}
+section:fullscreen canvas{width:min(100vw,177.7778vh);height:auto}
+#exit{position:absolute;right:14px;top:14px;background:#10140fcc;display:none}
+section:fullscreen #exit{display:block}
+@media(max-width:680px){header,footer{gap:10px}small{font-size:10px}button{font-size:12px;padding:8px 12px}h1{font-size:17px}}
+</style>
+<main>
+<header><h1><i>〒</i>　미래에서 온 엽서</h1><small>ASCII LAND / 640 × 180</small></header>
+<section><canvas width="3840" height="2160" aria-label="숲길 끝 빨간 우체통과 햇살에 반짝이는 푸른 바다"></canvas><button id="exit">닫기</button></section>
+<footer>
+<nav><button id="play"></button><label>바람　<input type="range" id="wind" min="0" max="2" step=".1" value="1"></label></nav>
+<nav><button id="zoom">확대 ×2</button><button id="save">4K PNG</button><button id="txt">TXT</button><button id="full">전체 화면</button></nav>
+</footer>
+</main>
+<script src="source.js"></script>
+<script src="summer.js"></script>
+</html>
