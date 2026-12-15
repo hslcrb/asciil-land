@@ -1,0 +1,22 @@
+import {readFileSync,writeFileSync,mkdirSync,copyFileSync,unlinkSync} from 'node:fs'
+import {render} from './render.mjs'
+const read=p=>readFileSync(p,'utf8')
+const write=(path,data)=>{mkdirSync(path.slice(0,path.lastIndexOf('/')),{recursive:true});writeFileSync(path,data)}
+for(const work of JSON.parse(read('works.json'))){
+ const {slug,cover,scene,image,title}=work,seconds=work.seconds??30
+ const file='public/'+slug+'.mp4'
+ if(!process.argv.includes('--reuse')) {
+   await render(work,seconds,file)
+   unlinkSync('.surf.raw')
+ }
+ copyFileSync(cover,'public/'+cover)
+ const page=read('scripts/player.html').replace('__TITLE__',title).replace('__SECONDS__',seconds)
+ write('public/frames/'+slug+'/index.html',page.replace('__MEDIA__','/'+slug+'.mp4'))
+ const single=page.replace('__MEDIA__','data:video/mp4;base64,'+readFileSync(file).toString('base64'))
+ if(Buffer.byteLength(single)>25*1024*1024)throw Error('Standalone exceeds asset limit')
+ write('public/downloads/'+slug+'.html',single)
+ let live=read('index.html').replaceAll('미래에서 온 엽서',title)
+ for(const [src,path] of [['source.js',image],['summer.js',scene]])
+   live=live.replace('<script src="'+src+'"></script>',()=>'<script>'+read(path)+'</script>')
+ write('public/live/'+slug+'/index.html',live)
+}

@@ -1,0 +1,6 @@
+{
+  "name":"asciil-land",
+  "compatibility_date":"2026-09-01",
+  "workers_dev":true,
+  "assets":{"directory":"./out","html_handling":"auto-trailing-slash","not_found_handling":"404-page"}
+}

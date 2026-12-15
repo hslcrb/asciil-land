@@ -1,3 +1,15 @@
+# ASCII LAND
+
+[갤러리](https://asciil-land.dlghtp581.workers.dev/) · [미래에서 온 엽서](https://asciil-land.dlghtp581.workers.dev/postcard/) · [개발기](DEVLOG.md)
+
+카드를 열면 무음으로 시작한다. 음량을 올려 파도를 듣고 우측 상단 디스켓으로 오프라인 HTML을 저장할 수 있다. MP4는 플레이어 아래에서 받는다.
+
+Node 24와 Linux x64에서 npm ci 후 npm run build로 out을 만든다. npm run dev 전에 node scripts/build.mjs로 미디어를 생성한다. Workers Builds가 main에서 npm run build 후 npx wrangler deploy를 실행한다.
+
+works.json에 작품을 등록한다. scene은 summer.js의 build와 paint 인터페이스 및 재생부 구분을 따르고 image는 source.js 형식의 내장 이미지다. 기본 30초, MP4 1080p 15fps. 빌드 결과는 Git에 커밋하지 않는다.
+
+## 기존 인터랙티브 판
+
 # 미래에서 온 엽서
 
 먼 훗날 기억하게 될 한여름 오후를, 오늘 미리 꺼내 본다면.

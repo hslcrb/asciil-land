@@ -1,0 +1,36 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>__TITLE__</title>
+<style>
+*{box-sizing:border-box}body{background:#101410;color:#f5f2e5;margin:0;font:14px system-ui;display:grid;place-items:center;min-height:100svh}
+main{width:min(100%,max(300px,calc((100svh - 96px)*16/9)))}
+video{width:100%;aspect-ratio:16/9;display:block;background:black;border-radius:10px}
+nav{height:96px;padding:12px 4px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+button{cursor:pointer;color:inherit;background:none;border:0;font:inherit;padding:6px}
+input{accent-color:#ff946f;margin:0;cursor:pointer}#seek{width:100%}#vol{width:min(22vw,130px)}time{margin-right:auto;font:13px monospace}
+@media(max-width:440px){nav{gap:4px}button{font-size:12px}time{font-size:11px}}
+</style>
+<main><video muted autoplay loop playsinline src="__MEDIA__"></video>
+<nav><input id="seek" type="range" min="0" max="__SECONDS__" step=".01" value="0" aria-label="재생 위치">
+<button id="toggle">▶</button><time></time><button id="sound">음소거</button><input id="vol" type="range" min="0" max="1" step=".01" value="0" aria-label="음량">
+<button id="wide" aria-label="전체 화면">⛶</button></nav></main>
+<script>
+const $=q=>document.querySelector(q),v=$('video'),seek=$('#seek'),vol=$('#vol')
+const stamp=n=>[Math.floor(n/60),Math.floor(n%60)].map(x=>String(x).padStart(2,'0')).join(':')
+function update(){
+ seek.value=v.currentTime
+ $('time').textContent=stamp(v.currentTime)+' / '+stamp(+seek.max)
+ $('#toggle').textContent=v.paused?'▶':'Ⅱ'
+ $('#toggle').ariaLabel=v.paused?'재생':'정지'
+}
+v.onplay=v.onpause=v.ontimeupdate=update
+v.onclick=$('#toggle').onclick=()=>v.paused?v.play():v.pause()
+seek.oninput=()=>v.currentTime=+seek.value
+function volume(n){
+ v.volume=n;v.muted=!n;vol.value=n
+ $('#sound').textContent=n?'소리 '+Math.round(100*n)+'%':'음소거'
+}
+let prev=.45
+vol.oninput=()=>{volume(+vol.value);if(+vol.value)prev=+vol.value}
+$('#sound').onclick=()=>volume(v.muted?prev:0)
+$('#wide').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()||v.webkitEnterFullscreen?.()
+volume(0);update();v.play().catch(update)
+</script></html>

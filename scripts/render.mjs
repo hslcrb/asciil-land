@@ -1,0 +1,40 @@
+import {createCanvas,loadImage,GlobalFonts} from '@napi-rs/canvas'
+import {readFileSync,writeFileSync,chmodSync,statSync} from 'node:fs'
+import {spawn} from 'node:child_process'
+import {once} from 'node:events'
+import vm from 'node:vm'
+import {createRequire} from 'node:module'
+const require=createRequire(import.meta.url)
+const binary=process.env.FFMPEG || (process.platform==='linux'&&process.arch==='x64'?require.resolve('@ffmpeg-installer/linux-x64/ffmpeg'):'ffmpeg')
+if(binary.endsWith('/linux-x64/ffmpeg')) chmodSync(binary,0o755)
+GlobalFonts.registerFromPath(require.resolve('@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-700-normal.woff'),'Postal')
+export async function render(work,seconds,file){
+  const screen=createCanvas(3840,2160),small=createCanvas(1920,1080)
+  const output=small.getContext('2d')
+  const world={document:{querySelector:()=>screen,createElement:()=>createCanvas(1,1)}}
+  const engine=readFileSync(work.scene,'utf8').split('let playing=')[0].replaceAll('11px monospace','11px Postal')
+  const {build,paint}=vm.runInNewContext(engine+'\n;({build,paint})',world)
+  const image=readFileSync(work.image,'utf8').split('base64,')[1].split('"')[0]
+  build(await loadImage(Buffer.from(image,'base64')))
+  // Filtered noise with two slow swells. No external sound recordings.
+  const pcm=Buffer.alloc(44100*seconds*2)
+  let seed=71,low=0,high=0
+  for(let i=0;i<pcm.length/2;i++){
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0
+    const noise=seed/2147483648-1,t=i/44100
+    low+=.032*(noise-low); high+=.34*(noise-high)
+    const crest=(1+Math.sin(1.26*t+.8*Math.sin(t*.63)))/2
+    const fade=Math.min(1,t*3,(seconds-t)*3)
+    pcm.writeInt16LE(Math.round(fade*(low*13500+high*(900+4800*crest**3))),2*i)
+  }
+  writeFileSync('.surf.raw',pcm)
+  const proc=spawn(binary,['-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgba','-s','1920x1080','-r','15','-i','pipe:0','-f','s16le','-ar','44100','-ac','1','-i','.surf.raw','-c:v','libx264','-threads','2','-preset','veryfast','-crf','19','-maxrate',Math.floor(125000/seconds)+'k','-bufsize','3000k','-pix_fmt','yuv420p','-c:a','aac','-b:a','96k','-movflags','+faststart',file],{stdio:['pipe','inherit','inherit']})
+  const done=once(proc,'close')
+  for(let i=0;i<seconds*15;i++){
+    paint(i/15,i/15,1)
+    output.drawImage(screen,0,0,1920,1080)
+    if(!proc.stdin.write(small.data())) await once(proc.stdin,'drain')
+  }
+  proc.stdin.end()
+  if((await done)[0]!==0||statSync(file).size<1024)throw Error('Encoding failed')
+}
