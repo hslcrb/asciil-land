@@ -2,6 +2,7 @@ import {readFileSync,writeFileSync,mkdirSync,copyFileSync,unlinkSync} from 'node
 import {render} from './render.mjs'
 const read=p=>readFileSync(p,'utf8')
 const write=(path,data)=>{mkdirSync(path.slice(0,path.lastIndexOf('/')),{recursive:true});writeFileSync(path,data)}
+mkdirSync('public',{recursive:true})
 for(const work of JSON.parse(read('works.json'))){
  const {slug,cover,scene,image,title}=work,seconds=work.seconds??30
  const file='public/'+slug+'.mp4'
