@@ -24,7 +24,7 @@ for(const work of works){
  write('public/downloads/'+slug+'.html',single)
  let live=read('index.html').replace('숲길 끝 빨간 우체통과 햇살에 반짝이는 푸른 바다',work.alt||title).replaceAll('미래에서 온 엽서',title)
  if(work.layout==='portrait')live=live.replaceAll('16/9','2/3').replace('177.7778vh','66.6667vh')
-   .replace('640 × 180','360 × 270').replace('width="3840" height="2160"','width="2160" height="3240"')
+   .replace('640 × 180','180 × 180').replace('width="3840" height="2160"','width="2160" height="3240"')
    .replace('바람','속도').replace('4K PNG','PNG').replace('min-width:min(94vw,620px)','min-width:min(94vw,320px)')
  for(const [src,path] of [['source.js',image],['summer.js',scene]])
    live=live.replace('<script src="'+src+'"></script>',()=>'<script>'+read(path)+'</script>')

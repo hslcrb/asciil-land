@@ -14,10 +14,13 @@ export async function render(work,seconds,file){
   const small=createCanvas(w,h),screen=portrait?small:createCanvas(3840,2160)
   const output=small.getContext('2d')
   const world={document:{querySelector:()=>screen,createElement:()=>createCanvas(1,1)}}
-  const engine=readFileSync(work.scene,'utf8').split('let playing=')[0].replaceAll('11px monospace','11px Postal')
+  const engine=readFileSync(work.scene,'utf8').split('let playing=')[0].replaceAll('px monospace','px Postal')
   const {build,paint}=vm.runInNewContext(engine+'\n;({build,paint})',world)
+  if(work.textGrid)build(JSON.parse(readFileSync(work.image,'utf8').split('source=')[1].trim().slice(0,-1)))
+  else {
   const image=readFileSync(work.image,'utf8').split('base64,')[1].split('"')[0]
   build(await loadImage(Buffer.from(image,'base64')))
+  }
   // Filtered noise with two slow swells. No external sound recordings.
   const pcm=Buffer.alloc(44100*seconds*2)
   let seed=71,low=0,high=0
