@@ -31,3 +31,5 @@ postcard.html을 저장한 뒤 브라우저에서 열면 된다. 코드가 보�
 빌드가 works.json을 공개 목록으로 내보낸다. 갤러리는 첫 화면, 탭 복귀, 활성 상태에서 60초마다 /works.json을 읽는다. 작품 파일과 경로는 main 배포가 끝나면 함께 열린다.
 
 작품 페이지 아래 **이미지 프롬프트**를 펼치면 실제 요청을 정리한 한국어 문구를 복사할 수 있다. 새 작품을 등록할 때 works.json의 prompt에 최종 이미지 설명을 넣는다.
+
+[우리의 마지막 한 걸음](https://asciiland.rhee.life/sprint/)은 2:3 세로 작품이다. works.json에서 layout을 portrait로, fps를 24로 지정한다. 음악 편집용 장면 시각은 개발기에 있다.

@@ -5,3 +5,7 @@
 .prompt p{white-space:pre-wrap;line-height:1.85;font-size:15px;color:#ebece2;word-break:keep-all;overflow-wrap:anywhere;max-width:72ch}
 .prompt div{display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:18px 0;font-size:13px}
 .prompt button{background:#ff946f;color:#17120d;border:none;border-radius:25px;cursor:pointer;padding:10px 15px;white-space:nowrap}
+article.portrait{max-width:clamp(310px,calc((100svh - 275px)*2/3),600px)}
+article.portrait iframe{height:calc(150cqw + 96px)}
+.card.portrait img{object-position:center 49%}
+.gallery{align-items:start}
