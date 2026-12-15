@@ -1,6 +1,6 @@
 # ASCII LAND
 
-[갤러리](https://asciil-land.dlghtp581.workers.dev/) · [미래에서 온 엽서](https://asciil-land.dlghtp581.workers.dev/postcard/) · [개발기](DEVLOG.md)
+[갤러리](https://asciiland.rhee.life/) · [미래에서 온 엽서](https://asciiland.rhee.life/postcard/) · [개발기](DEVLOG.md)
 
 카드를 열면 무음으로 시작한다. 음량을 올려 파도를 듣고 우측 상단 디스켓으로 오프라인 HTML을 저장할 수 있다. MP4는 플레이어 아래에서 받는다.
 

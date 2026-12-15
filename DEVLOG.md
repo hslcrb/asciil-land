@@ -29,3 +29,9 @@ Next 정적 빌드와 Chromium에서 카드 진입, 무음 자동 재생, 소리
 ### 초기 배포 점검
 
 로컬에서 미리 만든 public 폴더가 새 복제본에는 없어 FFmpeg 출력이 실패했다. 첫 프레임을 그리기 전에 출력 폴더를 만들도록 수정했다. Workers Builds 전용 계정 토큰은 인증이 거부돼 기존 배포 자격 증명을 연결했다.
+
+## 2026.12.16 — asciiland.rhee.life 연결
+
+갤러리의 공식 주소를 [asciiland.rhee.life](https://asciiland.rhee.life/)로 정했다. 같은 이름의 DNS 레코드나 다른 Worker 연결이 없는 것을 확인한 뒤 Cloudflare에서 asciil-land의 production 환경에 연결했다. 다음 배포에도 유지되도록 wrangler.jsonc에 custom_domain 경로를 추가했다. 기존에 공유한 workers.dev 링크도 계속 열리도록 유지했다.
+
+HTTPS HEAD 요청으로 갤러리, /postcard/, /frames/postcard/, /postcard.mp4, /downloads/postcard.html을 확인했다. 모두 최종 HTTP 200이었고 MP4는 video/mp4로 응답했다. HTML 저장 경로는 확장자가 없는 /downloads/postcard로 이동했다.
