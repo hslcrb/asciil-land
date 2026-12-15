@@ -1,1 +1,19 @@
-[{"slug":"postcard","title":"미래에서 온 엽서","line":"먼 훗날 그리워할 여름을 미리 꺼내 본다면.","scene":"summer.js","image":"source.js","cover":"preview.jpg"}]
+[
+  {
+    "slug": "rainbow",
+    "title": "비가 그친 자리",
+    "line": "저 성까지, 우리 둘이 무지개를 따라가 볼까.",
+    "scene": "rainbow.js",
+    "image": "sky.js",
+    "cover": "rainbow.jpg",
+    "alt": "쌍무지개와 산성을 바라보는 소년과 골든 리트리버"
+  },
+  {
+    "slug": "postcard",
+    "title": "미래에서 온 엽서",
+    "line": "먼 훗날 그리워할 여름을 미리 꺼내 본다면.",
+    "scene": "summer.js",
+    "image": "source.js",
+    "cover": "preview.jpg"
+  }
+]

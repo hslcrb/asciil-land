@@ -1,6 +1,6 @@
 # ASCII LAND
 
-[갤러리](https://asciiland.rhee.life/) · [미래에서 온 엽서](https://asciiland.rhee.life/postcard/) · [개발기](DEVLOG.md)
+[갤러리](https://asciiland.rhee.life/) · [미래에서 온 엽서](https://asciiland.rhee.life/postcard/) · [비가 그친 자리](https://asciiland.rhee.life/rainbow/) · [개발기](DEVLOG.md)
 
 카드를 열면 무음으로 시작한다. 음량을 올려 파도를 듣고 우측 상단 디스켓으로 오프라인 HTML을 저장할 수 있다. MP4는 플레이어 아래에서 받는다.
 
@@ -25,3 +25,7 @@ postcard.html을 저장한 뒤 브라우저에서 열면 된다. 코드가 보�
 - 4K PNG는 전체 장면을 3840 × 2160으로 저장한다. TXT는 색과 공중의 잎을 제외한 640 × 180 문자 격자다. 고정폭 글꼴과 줄 바꿈 해제로 감상한다.
 
 개발할 때는 index.html을 연다. source.js는 샘플 이미지, summer.js는 렌더러다. 배포용 postcard.html은 두 스크립트를 index.html에 인라인으로 삽입한 파일이다.
+
+## 작품 목록 갱신
+
+빌드가 works.json을 공개 목록으로 내보낸다. 갤러리는 첫 화면, 탭 복귀, 활성 상태에서 60초마다 /works.json을 읽는다. 작품 파일과 경로는 main 배포가 끝나면 함께 열린다.

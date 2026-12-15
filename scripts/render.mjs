@@ -23,7 +23,7 @@ export async function render(work,seconds,file){
     seed=(Math.imul(seed,1664525)+1013904223)>>>0
     const noise=seed/2147483648-1,t=i/44100
     low+=.032*(noise-low); high+=.34*(noise-high)
-    const crest=(1+Math.sin(1.26*t+.8*Math.sin(t*.63)))/2
+    const crest=work.slug==='rainbow'?.45+.23*Math.sin(.87*t)+.22*Math.sin(.38*t+1):(1+Math.sin(1.26*t+.8*Math.sin(t*.63)))/2
     const fade=Math.min(1,t*3,(seconds-t)*3)
     pcm.writeInt16LE(Math.round(fade*(low*13500+high*(900+4800*crest**3))),2*i)
   }
