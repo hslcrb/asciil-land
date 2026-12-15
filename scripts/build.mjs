@@ -4,6 +4,9 @@ const read=p=>readFileSync(p,'utf8')
 const write=(path,data)=>{mkdirSync(path.slice(0,path.lastIndexOf('/')),{recursive:true});writeFileSync(path,data)}
 mkdirSync('public',{recursive:true})
 const works=JSON.parse(read('works.json'))
+for(const work of works){
+ if(typeof work.prompt!=='string'||!work.prompt.trim())throw Error('Missing image prompt: '+work.slug)
+}
 write('public/works.json',JSON.stringify(works))
 for(const work of works){
  const {slug,cover,scene,image,title}=work,seconds=work.seconds??30
