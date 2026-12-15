@@ -92,8 +92,10 @@ function pair(t,phase,fall){
  const pelvis=422-bounce+fall*124
  const tied=597-63*max(0,lift)+11*stride
  oval(228,612,120,15,'#573c4d55')
+ // Inside arms are behind both necks.
+ line('#123b47',22,189,pelvis-87+fall*40,240,pelvis-95+fall*40,291,pelvis-87+fall*40)
  for(const side of [-1,1]){
-  const x=240+side*48+side*fall*15
+  const x=240+side*48+side*fall*15+stride*6
   const shoulder=pelvis-101+fall*40+side*stride*8
   const loose=596-64*max(0,-lift)-11*stride
   for(const outer of [false,true]){
@@ -101,7 +103,7 @@ function pair(t,phase,fall){
    const ax=240+side*(outer?72+stride*12+fall*38:10)
    const ay=outer?loose:tied
    const reach=outer?-stride:stride
-   const ky=(pelvis+ay)*.5-24*max(0,reach)-fall*14
+   const ky=(pelvis+ay)*.5-36*max(0,reach)-fall*14
    const kx=(hip+ax)/2+side*(outer?12+reach*8+fall*14:5+reach*6)
    limb(kx,ky,ax,ay-14,19,shade)
    limb(ax,ay-28,ax,ay-7,19,'#fff6e4')
@@ -109,26 +111,48 @@ function pair(t,phase,fall){
    limb(hip,pelvis-8,hip*.28+kx*.72,pelvis*.28+ky*.72,36,pants)
    shoe(ax,ay,1+.11*reach)
   }
-  const swing=sin(phase+.6)*22
-  const elbow=x+side*(58+swing),ey=shoulder+37+side*swing
-  const hand=x+side*(87+swing),hy=shoulder+53+side*swing*2+fall*70
-  limb(elbow,ey,hand,hy,15,skin);oval(hand,hy,10,12,skin)
-  limb(x+side*23,shoulder+9,elbow,ey,26,shirt)
-  poly('#103340',x-39,shoulder+1,x+38,shoulder,x+35,pelvis+8,x-38,pelvis+4)
-  poly(shirt,x-37,shoulder,x+36,shoulder,x+27,pelvis-7,x-37,pelvis+2)
-  poly('#296974',x+32,shoulder,x+22,pelvis-23,x-18,pelvis-5,x+29,pelvis-6)
-  line('#0b3742',3,x-27,pelvis-13,x+8,pelvis-27)
-  c.save()
-  c.translate(x,shoulder);c.rotate(.09*stride-side*.06)
-  poly('#174457',-38,2,35,1,37,95,-38,103)
-  c.drawImage(sheet,side<0?368:569,678,side<0?157:152,140,-37,3,74,99)
+  const swing=sin(phase+.6)*21
+  const elbow=x+side*(61+swing*.43),ey=shoulder+37+side*swing
+  const hand=x+side*(87+swing*.68),hy=shoulder+43+side*swing*2+fall*70
+  limb(elbow,ey,hand,hy,14,skin)
+  oval(hand,hy,9,8,skin)
+  for(let finger=0;finger<4;finger++){
+   line(skin,2.4,hand+side*4,hy-5+finger*3,hand+side*(12+finger%2*3),hy-10+finger*6)
+  }
+  // Texture the shorts, sleeve, collar and moving folds with the finish painting.
+  c.save();c.translate(x,pelvis)
+  c.beginPath();c.moveTo(-35,-14);c.lineTo(35,-14);c.lineTo(32,24);c.lineTo(-35,24);c.closePath();c.clip()
+  c.drawImage(sheet,side<0?363:570,824,157,52,-36,-15,73,40);c.restore()
+  c.save();c.translate(x+side*20,shoulder+15)
+  c.rotate(Math.atan2(ey-shoulder-15,abs(elbow-x)-20)*side)
+  c.scale(side*Math.hypot(elbow-x-side*20,ey-shoulder-15)/39,1)
+  poly('#0f3540',-8,-21,36,-16,48,11,34,21,-8,12)
+  poly('#225760',-6,-20,35,-15,43,5,29,9,-6,4)
+  line('#44737b',2,2,-18,29,-14,41,-6)
+  line('#122e39',2,37,-12,29,15)
   c.restore()
-  limb(x-side*22,shoulder+10,240-side*64,shoulder+3-side*stride*16,18,shirt)
-  oval(240-side*66,shoulder+5,10,9,skin)
+  c.save();c.translate(x,shoulder);c.rotate(.085*stride-side*.035)
+  c.beginPath();c.moveTo(-30,0);c.lineTo(27,-2);c.lineTo(40,15)
+  c.lineTo(31,62);c.lineTo(38,102);c.lineTo(10,107);c.lineTo(-21,101)
+  c.lineTo(-40,104);c.lineTo(-33,76);c.lineTo(-41,14);c.closePath();c.clip()
+  c.drawImage(sheet,side<0?366:567,side<0?651:669,167,170,-42,-3,84,112)
+  poly('#071c293d',-36,64,21,37,-23,67,19,71,-31,88)
+  line('#a7d3cc',1.4,20,0,32,5,39,13)
+  c.restore()
+  limb(x,shoulder-12,x,shoulder+5,21,skin)
+  const grip=x+side*27
+  oval(grip,shoulder+5,9,7,shade)
+  for(let finger=0;finger<4;finger++)line(skin,3.3,grip-6+finger*4,shoulder+2,grip-5+finger*4,shoulder+11-abs(finger-1)*2)
   const hx=x+8*sin(phase)+side*fall*14,yy=shoulder-31+fall*21
-  if(side===1)for(let k=0;k<6;k++)line('#30262a',9-k,hx+9,yy-22,hx+42,yy-38+k*3,hx+67,yy-18+sin(t*14+k*.3)*19,hx+85,yy-26+sin(t*12+k*.4)*18)
+  if(side===1)for(let k=0;k<16;k++){
+   c.beginPath();c.moveTo(hx+8,yy-22)
+   const wave=sin(t*13+k*.09)
+   c.bezierCurveTo(hx+48,yy-75+k*2,hx+48+wave*14,yy+wave*44+k,hx+75+13*sin(k*1.4),yy-23+sin(t*12+k*.08)*23)
+   c.strokeStyle=['#2c2326','#3e2a28','#674338','#2e2326'][k%4];c.lineWidth=1.9;c.stroke()
+  }
   c.save();c.translate(hx,yy);c.rotate(side*.09+fall*side*.44)
-  c.beginPath();c.ellipse(0,0,32,37,0,0,PI*2);c.clip()
+  c.beginPath();c.moveTo(-30,-4);c.quadraticCurveTo(-32,-39,1,-38)
+  c.quadraticCurveTo(38,-36,30,7);c.lineTo(21,20);c.quadraticCurveTo(0,51,-22,22);c.closePath();c.clip()
   c.drawImage(sheet,side<0?399:625,side<0?506:515,138,159,-33,-38,66,76)
   c.restore()
  }
