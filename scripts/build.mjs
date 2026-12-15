@@ -1,9 +1,20 @@
-import {readFileSync,writeFileSync,mkdirSync,copyFileSync,unlinkSync} from 'node:fs'
+import {readFileSync,writeFileSync,mkdirSync,copyFileSync,unlinkSync,existsSync,renameSync,mkdtempSync} from 'node:fs'
 import {render} from './render.mjs'
 const read=p=>readFileSync(p,'utf8')
 const write=(path,data)=>{mkdirSync(path.slice(0,path.lastIndexOf('/')),{recursive:true});writeFileSync(path,data)}
 mkdirSync('public',{recursive:true})
 const works=JSON.parse(read('works.json'))
+// Move stale generated assets out of the web root, including on cached builds.
+if(!works.some(w=>w.slug==='sprint')){
+ const paths=['sprint.mp4','sprint.jpg','downloads/sprint.html','frames/sprint','live/sprint']
+ let archive
+ for(const path of paths){
+   if(!existsSync('public/'+path))continue
+   mkdirSync('.quarantine',{recursive:true})
+   archive ??= mkdtempSync('.quarantine/sprint-')
+   renameSync('public/'+path,archive+'/'+path.replaceAll('/','-'))
+ }
+}
 for(const work of works){
  if(typeof work.prompt!=='string'||!work.prompt.trim())throw Error('Missing image prompt: '+work.slug)
 }
