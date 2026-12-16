@@ -77,3 +77,18 @@ export function stageCSS(layout){
  section::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(${stops.join(',')});opacity:var(--heading,1)}
  main h1{z-index:2;opacity:var(--heading,1);text-shadow:0 2px 12px #0005}`
 }
+
+// Only the catalogue name may enter the heading. Scene fonts stay in the canvas.
+export function studioTitle(work){
+ const name=work.title
+ assert(typeof name==='string'&&name.trim()===name&&name.length>0&&!/[《》\r\n\u2028\u2029]/u.test(name),
+   'Expected a plain, unwrapped title for '+work.slug)
+ for(const fields of [work,work.studio||{}]){
+   for(const key of Object.keys(fields)){
+     if(fields===work&&key==='title')continue
+     assert(!/^(title|heading)/i.test(key),'Forbidden heading override '+work.slug+'.'+key)
+   }
+ }
+ const plan=fitTitle(name)
+ return {...plan,font:'700 '+plan.size+'px BusanDandiGothic'}
+}

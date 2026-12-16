@@ -42,7 +42,7 @@ try{
 }finally{rmSync(scratch,{recursive:true,force:true})}
 
 // The file is complete even when the automatic roll fades both ends.
-import {fitTitle,scrollPlan,scrollOffset} from './composition.mjs'
+import {fitTitle,studioTitle,scrollPlan,scrollOffset} from './composition.mjs'
 assert(!journal.includes('제작 일지<span>.</span>'))
 for(const weight of ['L','M','B']){
  const path='fonts/Busan'+weight+'.woff2'
@@ -92,7 +92,7 @@ for(const [width,height] of [[4,3],[3,4],[2,3],[9,16],[1,1]]){
 }
 assert.equal(stageLayout(16,9).cover,false)
 assert.throws(()=>stageLayout(4,3,{anchorX:1.1}))
-for(const file of ['FrauncesSoft.ttf','FrauncesItalic.ttf','Fraunces-OFL.txt']){
+for(const file of ['FrauncesSoft.ttf','Fraunces-OFL.txt']){
  const bytes=readFileSync('fonts/'+file)
  assert(bytes.equals(readFileSync('out/fonts/'+file)))
  const data=file.endsWith('.ttf')?bytes.toString('base64'):bytes.toString().trim()
@@ -119,5 +119,18 @@ for(const path of ['index.html','asiana/index.html']){
  assert(read(path).includes('<h1>Thank you ASIANA!</h1>'))
 }
 const scene=readFileSync(flight.scene,'utf8')
-assert(scene.includes("FrauncesItalic';c.fillText('Thank you',"))
+assert(scene.includes("italic 77px serif, Postal';c.fillText('Thank you',"))
 assert(scene.includes("FrauncesSoft';c.fillText('ASIANA!',"))
+
+for(const work of JSON.parse(read('works.json'))){
+ const plan=studioTitle(work)
+ const html=read('studio/'+work.slug+'.html')
+ const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+ assert.equal(plan.font,'700 '+plan.size+'px BusanDandiGothic')
+ assert(html.includes('<h1>'+plan.rows.map(escape).join('<br>')+'</h1>'),work.slug)
+ assert(html.includes('font:700 '+plan.size/10.8+'cqw/1.18 BusanDandiGothic'))
+}
+for(const invalid of [{titleRows:['Thank you','ASIANA!']},{titleFace:'Fraunces'},
+ {title:'Thank you\nASIANA!'},{title:'《Thank you ASIANA!》'},{studio:{headingFont:'serif'}}]){
+ assert.throws(()=>studioTitle({...flight,...invalid}))
+}

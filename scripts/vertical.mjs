@@ -46,7 +46,7 @@ export async function film(file,id,seconds,title,plan,lines,attribution,stage){
    p.fillStyle='#0b0b0c';p.fillRect(0,0,1080,1920)
  }
  p.fillStyle='#f0eff1';p.textAlign='center';p.textBaseline='middle'
- p.font='700 '+title.size+'px BusanDandiGothic'
+ p.font=title.font
  title.rows.forEach((text,i)=>{
    const y=title.center+(i-(title.rows.length-1)/2)*title.leading
    p.fillText(text,516,y)

@@ -2,12 +2,12 @@ import {readFileSync} from 'node:fs'
 import {GlobalFonts} from '@napi-rs/canvas'
 import assert from 'node:assert/strict'
 
-const families=['FrauncesSoft','FrauncesItalic']
+const families=['FrauncesSoft']
 for(const family of families){
  const file='fonts/'+family+'.ttf'
  assert(GlobalFonts.registerFromPath(file,family),'Missing '+file)
 }
-// The browser must have the exact same outlines before sampling the title.
+// The browser must have the exact same outlines before sampling the scene lettering.
 export function lettering(work){
  if(!work.sceneFace)return ''
  assert.equal(work.sceneFace,'Fraunces')

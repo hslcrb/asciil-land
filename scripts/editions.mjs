@@ -1,6 +1,6 @@
 import {lettering} from './lettering.mjs'
 import {input} from './input.mjs'
-import {fitTitle,scrollPlan,scrollOffset,stageLayout,stageCSS} from './composition.mjs'
+import {studioTitle,scrollPlan,scrollOffset,stageLayout,stageCSS} from './composition.mjs'
 import {film} from './vertical.mjs'
 import {prepare} from './source.mjs'
 import fs from 'node:fs'
@@ -51,7 +51,7 @@ export async function edition(w,file,live,skipFilm,art){
    const bytes=fs.readFileSync('fonts/'+name+'.woff2')
    return "@font-face{font-family:LxgwMunhaeMono;src:url(data:font/woff2;base64,"+bytes.toString('base64')+") format('woff2');font-weight:"+(300+index*100)+";font-display:swap}"
  }).join('\n')
- const title=fitTitle(w.title),plan=scrollPlan(lines.length,seconds)
+ const title=studioTitle(w),plan=scrollPlan(lines.length,seconds)
  const stage=stageLayout(+width,+height,w.studio)
  if(stage.handoff)plan.handoff=stage.handoff
  const escape=text=>text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')

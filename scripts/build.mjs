@@ -1,3 +1,4 @@
+import {studioTitle} from './composition.mjs'
 import {lettering} from './lettering.mjs'
 import {input} from './input.mjs'
 import {original,edition} from './editions.mjs'
@@ -10,6 +11,7 @@ cpSync('fonts','public/fonts',{recursive:true})
 rmSync('public/code',{recursive:true,force:true})
 const works=JSON.parse(read('works.json'))
 for(const work of works){
+ studioTitle(work)
  if(typeof work.prompt!=='string'||!work.prompt.trim())throw Error('Missing image prompt: '+work.slug)
 }
 for(const w of works)w.asset=await original(w)
