@@ -1,3 +1,4 @@
+import {input} from './input.mjs'
 import {fitTitle,scrollPlan,scrollOffset} from './composition.mjs'
 import {film} from './vertical.mjs'
 import {prepare} from './source.mjs'
@@ -55,7 +56,7 @@ export async function edition(w,file,live,skipFilm,art){
    const bytes=fs.readFileSync('fonts/Busan'+key+'.woff2')
    return "@font-face{font-family:BusanDandiGothic;src:url(data:font/woff2;base64,"+bytes.toString('base64')+") format('woff2');font-weight:"+(300+index*200)+";font-display:swap}"
  }).join('\n')
- const fields={TITLE:escape(w.title),HEADING:title.rows.map(escape).join('<br>'),SIZE:title.size/10.8,PLAN:JSON.stringify(plan),OFFSET:scrollOffset.toString(),H:height,W:width,D:seconds,AUDIO:audio,DATA:read(w.image),ENGINE:source,LINES:JSON.stringify(lines).replaceAll('<','\\u003c'),FONTS:fonts+dandi,LICENSE:read('fonts/OFL.txt')+'\n'+read('fonts/Busan-LICENSE.txt')}
+ const fields={TITLE:escape(w.title),HEADING:title.rows.map(escape).join('<br>'),SIZE:title.size/10.8,PLAN:JSON.stringify(plan),OFFSET:scrollOffset.toString(),H:height,W:width,D:seconds,AUDIO:audio,DATA:input(w.image),ENGINE:source,LINES:JSON.stringify(lines).replaceAll('<','\\u003c'),FONTS:fonts+dandi,LICENSE:read('fonts/OFL.txt')+'\n'+read('fonts/Busan-LICENSE.txt')}
  const html=read('scripts/studio.html').replace(/__([A-Z]+)__/g,(_,key)=>fields[key])
  write('public/studio/'+id+'.html',html)
  if(!skipFilm)await film(file,id,seconds,title,plan,lines)

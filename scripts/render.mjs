@@ -1,3 +1,4 @@
+import {input} from './input.mjs'
 import {recorder} from './record.mjs'
 import {createCanvas,loadImage,GlobalFonts} from '@napi-rs/canvas'
 import {readFileSync,writeFileSync,chmodSync,statSync} from 'node:fs'
@@ -19,14 +20,16 @@ export async function render(work,seconds,file){
   const engine=readFileSync(work.scene,'utf8').split('let playing=')[0].replaceAll('px monospace','px Postal')
   const {capture}=recording
   const {build,paint,grid}=vm.runInNewContext('const recordedInk=recording.ink,recordedStyle=recording.styles;\n'+engine+'\n;({build,paint,grid:()=>typeof cells==="undefined"?letters:cells})',world)
-  if(work.textGrid)build(JSON.parse(readFileSync(work.image,'utf8').split('source=')[1].trim().slice(0,-1)))
+  if(work.textGrid)build(JSON.parse(input(work.image).split('source=')[1].trim().slice(0,-1)))
   else {
-  const image=readFileSync(work.image,'utf8').split('base64,')[1].split('"')[0]
+  const image=input(work.image).split('base64,')[1].split('"')[0]
   build(await loadImage(Buffer.from(image,'base64')))
   }
-  if(work.slug==="platform")recording.save()
+  if(station)recording.save()
   // Filtered noise with two slow swells. No external sound recordings.
   const pcm=Buffer.alloc(44100*seconds*2)
+  const chimes=[[2.8,293.66],[4.2,440],[8.4,369.99],[12.5,554.37],[13.15,659.25],
+    [13.62,880],[15.3,493.88],[19.6,329.63],[23.1,440],[25.7,293.66]]
   let seed=71,low=0,high=0
   for(let i=0;i<pcm.length/2;i++){
     seed=(Math.imul(seed,1664525)+1013904223)>>>0
@@ -34,6 +37,20 @@ export async function render(work,seconds,file){
     low+=.032*(noise-low); high+=.34*(noise-high)
     const crest=work.slug==='rainbow'?.45+.23*Math.sin(.87*t)+.22*Math.sin(.38*t+1):(1+Math.sin(1.26*t+.8*Math.sin(t*.63)))/2
     const fade=Math.min(1,t*3,(seconds-t)*3)
+    if(work.slug==='gwangan'){
+      const swell=.5+.25*Math.sin(t*1.68+.7*Math.sin(.72*t))+.22*Math.cos(2.32*t)
+      const wash=low*(7200+6100*swell)+high*(260+1800*swell**4)
+      let bells=0
+      for(const [start,freq] of chimes){
+        const age=t-start
+        if(age<0||age>5)continue
+        const phase=age*freq*2*Math.PI
+        bells+=Math.min(1,age*16)*Math.exp(-age*1.1)*
+          (Math.sin(phase)+.24*Math.sin(2.007*phase)+.08*Math.sin(3.97*phase))
+      }
+      pcm.writeInt16LE(Math.round(fade*(wash+870*bells)),2*i)
+      continue
+    }
     if(work.slug==='busan'){
       const air=.55+.2*Math.sin(.42*t)+.13*Math.sin(.84*t+1)
       pcm.writeInt16LE(Math.round(fade*(low*(3000+4600*air)+high*(230+660*air))),2*i)

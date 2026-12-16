@@ -1,3 +1,4 @@
+import {input} from './input.mjs'
 import {original,edition} from './editions.mjs'
 import {cpSync,rmSync,readFileSync,writeFileSync,mkdirSync,copyFileSync,unlinkSync} from 'node:fs'
 import {render} from './render.mjs'
@@ -36,7 +37,7 @@ for(const work of works){
    .replace('640 × 180','180 × 180').replace('width="3840" height="2160"','width="2160" height="3240"')
    .replace('바람','속도').replace('4K PNG','PNG').replace('min-width:min(94vw,620px)','min-width:min(94vw,320px)')
  for(const [src,path] of [['source.js',image],['summer.js',scene]])
-   live=live.replace('<script src="'+src+'"></script>',()=>'<script>'+read(path)+'</script>')
+   live=live.replace('<script src="'+src+'"></script>',()=>'<script>'+input(path)+'</script>')
  await edition(work,file,live,process.argv.includes('--skip-film'),art)
  write('public/live/'+slug+'/index.html',live)
 }
