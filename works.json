@@ -1,7 +1,7 @@
 [
   {
     "slug": "hillside",
-    "title": "바람이 먼저 닿는 동네",
+    "title": "바람이 불어오는 곳",
     "line": "전선이 한 번 떨리고, 지붕들 사이로 바다가 반짝였다.",
     "layout": "station",
     "scene": "hillside.js",
