@@ -47,10 +47,7 @@ export async function film(file,id,seconds,title,plan,lines,attribution,stage){
  }
  p.fillStyle='#f0eff1';p.textAlign='center';p.textBaseline='middle'
  p.font=title.font
- title.rows.forEach((text,i)=>{
-   const y=title.center+(i-(title.rows.length-1)/2)*title.leading
-   p.fillText(text,516,y)
- })
+ p.fillText(title.text,516,title.center)
  const fade=createCanvas(1080,plan.view),f=fade.getContext('2d'),g=f.createLinearGradient(0,0,0,plan.view)
  for(const [n,a] of [[0,1],[.07,1],[.30,0],[.70,0],[.93,1],[1,1]])g.addColorStop(n,'rgba(11,11,12,'+a+')')
  f.fillStyle=g;f.fillRect(0,0,1080,plan.view)

@@ -24,7 +24,8 @@
       "human": "기획과 연출 · 원본 촬영 tjdarmstadt",
       "generative": "항공기 재구성 · 노을과 별밤 · ASCII 비행 · 합성음"
     },
-    "sceneFace": "Fraunces",
+    "sceneFonts": ["FrauncesSoft"],
+    "sceneLicense": "Fraunces-OFL.txt",
     "studio": {
       "anchorY": 0,
       "handoff": [

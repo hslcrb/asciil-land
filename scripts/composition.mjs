@@ -6,33 +6,16 @@ for(const key of ['L','M','B']){
 const ctx=createCanvas(1,1).getContext('2d')
 export function fitTitle(name){
  const title='《'+name.trim()+'》'
- const units=Array.from(new Intl.Segmenter('ko',{granularity:'grapheme'}).segment(title),s=>s.segment)
- // Keep the title inside the central band, away from the top and the action rail.
- for(let size=65;size>=10;size--){
-   ctx.font='700 '+size+'px BusanDandiGothic'
-   const width=t=>ctx.measureText(t).width
-   const n=Math.min(units.length,Math.floor(126/(size*1.18)))
-   if(n===0||width(title)>760*n)continue
-   const rows=[]
-   let line=''
-   for(const unit of units){
-     if(width(line+unit)>760){
-       const at=line.lastIndexOf(' ')
-       if(at>line.length*.57){rows.push(line.slice(0,at));line=line.slice(at+1)}
-       else {rows.push(line);line=''}
-     }
-     line+=unit
-   }
-   if(line==='》'&&rows.length){
-     const tail=Array.from(rows.pop())
-     line=tail.pop()+line
-     rows.push(tail.join(''))
-   }
-   rows.push(line)
-   if(rows.length>n||rows.some(s=>width(s)>760))continue
-   return {rows,size,leading:size*1.18,center:322}
+ // Measure the complete heading, including both book title marks.
+ let size=65
+ for(let attempt=0;attempt<8;attempt++){
+   const font='700 '+size+'px BusanDandiGothic'
+   ctx.font=font
+   const width=ctx.measureText(title).width
+   if(width<=760)return {text:title,size,font,width,center:322}
+   size*=758/width
  }
- throw Error('Title exceeds the safe area: '+name)
+ throw Error('Cannot measure title: '+name)
 }
 export function scrollPlan(count,seconds){
  assert(count>0&&seconds>0)
@@ -89,6 +72,5 @@ export function studioTitle(work){
      assert(!/^(title|heading)/i.test(key),'Forbidden heading override '+work.slug+'.'+key)
    }
  }
- const plan=fitTitle(name)
- return {...plan,font:'700 '+plan.size+'px BusanDandiGothic'}
+ return fitTitle(name)
 }

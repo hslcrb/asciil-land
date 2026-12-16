@@ -16,8 +16,9 @@ export async function render(work,seconds,file){
   const w=tall?2880:station?3840:portrait?1080:1920,h=tall?3840:station?2880:portrait?1620:1080
   const small=createCanvas(w,h),screen=(portrait||station)?small:createCanvas(3840,2160)
   const output=small.getContext('2d')
+  guardScene(screen)
   const recording=recorder(work,screen)
-  const world={recording,document:{querySelector:()=>screen,createElement:()=>createCanvas(1,1)}}
+  const world={recording,document:{querySelector:()=>screen,createElement:()=>guardScene(createCanvas(1,1))}}
   const engine=readFileSync(work.scene,'utf8').split('let playing=')[0].replaceAll('px monospace','px Postal')
   const {capture}=recording
   const {build,paint,grid}=vm.runInNewContext('const recordedInk=recording.ink,recordedStyle=recording.styles;\n'+engine+'\n;({build,paint,grid:()=>typeof cells==="undefined"?letters:cells})',world)
@@ -123,4 +124,17 @@ export async function render(work,seconds,file){
   const result=recording.finish(),digest=result.digest
   console.log(work.slug,seconds*fps,'frames',digest)
   return result
+}
+
+// Titles are composited separately. Check only text actually drawn in the artwork.
+export function guardScene(canvas){
+ const ctx=canvas.getContext('2d')
+ for(const method of ['fillText','strokeText']){
+   const draw=ctx[method].bind(ctx)
+   ctx[method]=function(text,...args){
+     if(/[《》]/u.test(text))throw Error('겹화살괄호는 작품 제목에만 사용합니다')
+     return draw(text,...args)
+   }
+ }
+ return canvas
 }

@@ -77,7 +77,7 @@ for(const {title,slug,seconds=30,authorship} of JSON.parse(read('works.json'))){
  console.log('Full scroll checked',slug,count)
 }
 const long=fitTitle('비가 그친 어느 여름날 부산역 앞 광장에서 올려다본 구름과 푸른 하늘의 기억')
-assert(long.rows.length>1&&long.rows.length*long.leading<=126)
+assert(long.width<=760&&long.size<65&&!long.text.includes('\n'))
 
 import {stageLayout,stageCSS} from './composition.mjs'
 for(const [width,height] of [[4,3],[3,4],[2,3],[9,16],[1,1]]){
@@ -92,11 +92,12 @@ for(const [width,height] of [[4,3],[3,4],[2,3],[9,16],[1,1]]){
 }
 assert.equal(stageLayout(16,9).cover,false)
 assert.throws(()=>stageLayout(4,3,{anchorX:1.1}))
-for(const file of ['FrauncesSoft.ttf','Fraunces-OFL.txt']){
+for(const {slug,sceneFonts=[],sceneLicense} of JSON.parse(read('works.json')))
+for(const file of [...sceneFonts.map(f=>f+'.ttf'),sceneLicense].filter(Boolean)){
  const bytes=readFileSync('fonts/'+file)
  assert(bytes.equals(readFileSync('out/fonts/'+file)))
  const data=file.endsWith('.ttf')?bytes.toString('base64'):bytes.toString().trim()
- for(const path of ['studio/asiana.html','live/asiana/index.html']){
+ for(const path of ['studio/'+slug+'.html','live/'+slug+'/index.html']){
    assert(read(path).includes(data),'Missing '+file+' in '+path)
  }
 }
@@ -110,27 +111,28 @@ for(const {slug,studio,seconds=30} of JSON.parse(read('works.json'))){
 }
 
 // The studio heading and the lettering drawn inside the scene are independent.
-const flight=JSON.parse(read('works.json')).find(work=>work.slug==='asiana')
-assert.equal(flight.sceneFace,'Fraunces')
-assert(!('titleRows' in flight||'titleFace' in flight))
-assert.deepEqual(fitTitle(flight.title).rows,['《Thank you ASIANA!》'])
-assert(read('studio/asiana.html').includes('<h1>《Thank you ASIANA!》</h1>'))
-for(const path of ['index.html','asiana/index.html']){
- assert(read(path).includes('<h1>Thank you ASIANA!</h1>'))
-}
-const scene=readFileSync(flight.scene,'utf8')
-assert(scene.includes("italic 77px serif, Postal';c.fillText('Thank you',"))
-assert(scene.includes("FrauncesSoft';c.fillText('ASIANA!',"))
-
+const flight={slug:'fixture',title:'Thank you ASIANA!'}
+assert.equal(studioTitle(flight).text,'《Thank you ASIANA!》')
 for(const work of JSON.parse(read('works.json'))){
  const plan=studioTitle(work)
  const html=read('studio/'+work.slug+'.html')
  const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
  assert.equal(plan.font,'700 '+plan.size+'px BusanDandiGothic')
- assert(html.includes('<h1>'+plan.rows.map(escape).join('<br>')+'</h1>'),work.slug)
+ assert(html.includes('<h1>'+escape(plan.text)+'</h1>'),work.slug)
+ assert.equal(plan.text,'《'+work.title+'》')
+ assert(plan.width<=760)
+ for(const page of ['index.html',work.slug+'/index.html']){
+   assert(read(page).includes('<h1>'+escape(plan.text)+'</h1>'),work.slug+' '+page)
+ }
  assert(html.includes('font:700 '+plan.size/10.8+'cqw/1.18 BusanDandiGothic'))
 }
 for(const invalid of [{titleRows:['Thank you','ASIANA!']},{titleFace:'Fraunces'},
  {title:'Thank you\nASIANA!'},{title:'《Thank you ASIANA!》'},{studio:{headingFont:'serif'}}]){
  assert.throws(()=>studioTitle({...flight,...invalid}))
 }
+import {guardScene} from './render.mjs'
+import {createCanvas} from '@napi-rs/canvas'
+const scenePen=guardScene(createCanvas(64,64)).getContext('2d')
+scenePen.fillText('첫 줄\n둘째 줄\n셋째 줄',0,10)
+assert.throws(()=>scenePen.fillText('《',0,10))
+assert.throws(()=>scenePen.strokeText('》',0,10))

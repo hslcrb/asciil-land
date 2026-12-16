@@ -1,3 +1,4 @@
+import WorkTitle from '../WorkTitle'
 import Credits from '../Credits'
 import Prompt from '../Prompt'
 import works from '../../public/works.json'
@@ -7,7 +8,7 @@ export default async function Work({params}){
  const work=works.find(w=>w.slug===slug)
  const asset=work.asset
  return <article className={work.layout||''}>
- <div className="bar"><a href="/">← 목록</a><h1>{work.title}</h1>
+ <div className="bar"><a href="/">← 목록</a><WorkTitle name={work.title}/>
  <a className="save" href={'/downloads/'+slug+'.html'} download={slug+'.html'} aria-label="독립 HTML 저장" title="독립 HTML 저장">
  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"><path d="M3 3h14l4 4v14H3zM7 3v6h9V3M7 21v-8h10v8M13 5v2"/></svg></a></div>
  <div className="players">
