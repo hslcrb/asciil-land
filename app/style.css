@@ -54,3 +54,14 @@ article,article.station{max-width:100%}
  .players,.station .players{grid-template-columns:100%;gap:0}
  .players>div:last-child{width:min(100%,max(310px,calc((100svh - 165px)*9/16)));margin:auto}
 }
+@font-face{font-family:BusanDandiGothic;src:url('/fonts/BusanL.woff2') format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:BusanDandiGothic;src:url('/fonts/BusanM.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:BusanDandiGothic;src:url('/fonts/BusanB.woff2') format('woff2');font-weight:700;font-display:swap}
+.card h1,.bar h1,.mast h1,.reader h2{font-family:BusanDandiGothic,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+.roles{margin:12px 0 24px;display:grid;gap:6px;font-size:14px;line-height:1.6;word-break:keep-all}
+.roles div{display:grid;grid-template-columns:7.4em 1fr;gap:8px}
+.roles dt{color:#cfc2ef;font-weight:500}.roles div+div dt{color:#abc6de}
+.roles dd{margin:0;color:#d4d4d8}
+.roles.brief{padding:14px 0 0;border-top:1px solid #ffffff19;margin:0 22px 20px;font-size:13px}
+.typecredit{padding:32px 0;color:#a4a4ab;font-size:12px;line-height:1.8}
+@media(max-width:600px){.roles.brief{margin:0 16px 16px;font-size:12px}.roles{font-size:13px}}

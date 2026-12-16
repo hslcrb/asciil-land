@@ -1,3 +1,4 @@
+import Credits from '../Credits'
 import Prompt from '../Prompt'
 import works from '../../public/works.json'
 export function generateStaticParams(){return works.map(({slug})=>({slug}))}
@@ -15,6 +16,7 @@ export default async function Work({params}){
  <div><iframe src={'/frames/'+slug+'-studio/'} title={work.title+' 세로 영상'} allow="autoplay; fullscreen" allowFullScreen/>
  <footer><a href={'/studio/'+slug+'.html'}>인터랙티브 ↗</a><a download href={'/'+slug+'-studio.mp4'}>↓ MP4</a></footer></div>
  </div>
+ <Credits work={work}/>
  <section className="editions">
  <div><a download href={'/code/'+slug+'.js'}>↓ JavaScript</a><a download href={'/studio/'+slug+'.html'}>↓ 세로 HTML</a></div>
  <p>파일을 저장한 폴더에서 <code>node {slug}.js</code>를 실행한 뒤 <code>{slug}.html</code>을 열면 오프라인으로 재생됩니다.</p>

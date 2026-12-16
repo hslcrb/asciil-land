@@ -17,7 +17,7 @@ function entries(){
 export default function Journal(){
  const list=entries()
  return <div className="journal">
- <div className="mast"><div>ASCII LAND　 /　 EDITORIAL JOURNAL</div><h1>제작 일지<span>.</span></h1>
+ <div className="mast"><div>ASCII LAND　 /　 EDITORIAL JOURNAL</div><h1>제작 일지</h1>
  <p>한 장의 사진이 움직이는 문자 풍경이 되기까지</p></div>
  <div className="reader"><nav aria-label="제작 일지 목차"><strong>CONTENTS　{list.length}</strong>
  {list.map(e=><a key={e.number} href={'#entry-'+e.number}><small>{e.number}</small>{e.title}</a>)}</nav>

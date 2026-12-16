@@ -63,10 +63,9 @@ function highlight(source){
  }
  const ink=Array(source.length).fill(colors.base)
  for(const [s,e,k] of types)ink.fill(colors[k],s,e)
- const lines=[],start=source.indexOf('function paint(')
- let pos=0,focus=0
+ const lines=[]
+ let pos=0
  for(const [i,line] of source.split('\n').entries()){
-   if(pos<=start)focus=lines.length
    let row={num:i+1,spans:[]},x=0
    for(let j=0;j<line.length;j++){
      const ch=line[j],w=measure.measureText(ch).width
@@ -78,7 +77,7 @@ function highlight(source){
    }
    lines.push(row);pos+=line.length+1
  }
- return {lines,focus}
+ return lines
 }
 export async function prepare(work,live,audio){
  const raw=readFileSync(work.scene,'utf8').split('let playing=')[0]
@@ -91,8 +90,11 @@ export async function prepare(work,live,audio){
  const js=explained.replace('__IMAGE__',()=>image).replace(/['"]__AUDIO__['"]/,()=>JSON.stringify('data:audio/mp4;base64,'+audio))
  parse(js,options)
  if(js.includes('__AUDIO__')||js.includes('__IMAGE__')||/<\/script/i.test(js))throw Error('Incomplete bundle '+work.slug)
- const display=explained.split('// 아래는 원본')[0]
- const {lines,focus}=highlight(display)
- const from=Math.max(0,focus-6),excerpt=lines.slice(from,from+78)
- return {js,source:explain(raw),lines:excerpt,height,width}
+ // Preserve every line number. Only the binary payloads get a short legend.
+ const display=explained.trimEnd().replace('__IMAGE__','"… 이미지 데이터 …"').replace('__AUDIO__','… 음향 데이터 …')
+ const lines=highlight(display)
+ const numbered=lines.filter(row=>row.num)
+ if(numbered.length!==js.trimEnd().split('\n').length||numbered.some((row,i)=>row.num!==i+1))throw Error('Missing code lines '+work.slug)
+ console.log(work.slug,numbered.length,'source lines /',lines.length,'display rows')
+ return {js,source:explain(raw),lines,height,width}
 }

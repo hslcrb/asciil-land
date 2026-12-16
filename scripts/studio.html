@@ -3,19 +3,21 @@
 __FONTS__
 *{box-sizing:border-box}
 body{margin:0;min-height:100svh;display:grid;place-items:center;background:#09090a;color:#ddd}
-main{width:min(100vw,56.25svh);aspect-ratio:9/16;display:grid;grid-template-rows:60% 35% 5%;background:#0b0b0c;container-type:inline-size}
-section{display:grid;place-items:center;overflow:hidden}
+main{width:min(100vw,56.25svh);aspect-ratio:9/16;display:grid;grid-template-rows:20.625% 42.1875% 32.5% 4.6875%;background:#0b0b0c;container-type:inline-size}
+h1{position:absolute;left:47.77778%;top:29.814815cqw;transform:translate(-50%,-50%);font:700 __SIZE__cqw/1.18 BusanDandiGothic;white-space:nowrap;text-align:center;margin:0;color:#f0eff1}main{position:relative}
+section{grid-row:2;display:grid;place-items:center;overflow:hidden}
 canvas{display:block;width:100%;height:auto;max-height:100%;object-fit:contain}
-aside{overflow:hidden;mask-image:linear-gradient(transparent,#000 14%,#000 80%,transparent);cursor:pointer}
-pre{margin:0;font:400 2.963cqw/4.537cqw LxgwMunhaeMono;will-change:transform;font-synthesis:none}
-pre div{display:block;height:4.537cqw;position:relative}
+aside{grid-row:3;overflow:hidden;mask-image:linear-gradient(transparent,#000 14%,#000 80%,transparent);cursor:pointer}
+pre{padding:14.259259cqw 0 39.444444cqw;margin:0;font:400 2.963cqw/4.074074cqw LxgwMunhaeMono;will-change:transform;font-synthesis:none}
+pre div{display:block;height:4.074074cqw;position:relative}
 pre span{position:absolute}
-pre b{position:absolute;right:92.5%;font:300 2.13cqw/4.537cqw LxgwMunhaeMono;opacity:.38}
-footer{display:flex;align-items:center;justify-content:space-between;gap:2%;padding:0 4%;font:500 2.85cqw LxgwMunhaeMono}
+pre b{position:absolute;right:92.5%;font:300 2.13cqw/4.074074cqw LxgwMunhaeMono;opacity:.38}
+footer{grid-row:4;display:flex;align-items:center;justify-content:space-between;gap:2%;padding:0 4%;font:500 2.85cqw LxgwMunhaeMono}
 button{color:inherit;background:transparent;border:0;padding:0;font:inherit;cursor:pointer}
 input{accent-color:#bdbdc2;width:40%;min-width:0}
 </style>
 <main>
+<h1>__HEADING__</h1>
 <section><canvas width="__W__" height="__H__"></canvas></section>
 <aside tabindex="0" aria-label="소스 코드"><pre></pre></aside>
 <footer><button id="go">정지</button><input aria-label="재생 위치" type="range" min="0" step=".01" max="__D__" value="0"><time></time><button id="roll">스크롤 정지</button><button id="sound">음소거</button><button id="wide" aria-label="전체 화면">⛶</button></footer>
@@ -28,7 +30,8 @@ __LICENSE__
 <script>__ENGINE__
 ;(()=>{
  const qs=q=>document.querySelector(q),audio=qs('audio'),bar=qs('input'),screen=qs('canvas'),pre=qs('pre')
- const sources=__LINES__,duration=+bar.max
+ __OFFSET__
+ const plan=__PLAN__,sources=__LINES__,duration=+bar.max
  let rolling=true,running=true,elapsed=0,previous=0,lastDraw=-1
  function select(){
    pre.replaceChildren(...sources.map(({num,spans})=>{
@@ -45,10 +48,11 @@ __LICENSE__
      return row
    }))
    move()
+   new ResizeObserver(()=>{if(rolling)move()}).observe(pre)
  }
  function move(){
-   const distance=Math.max(0,pre.offsetHeight-pre.parentNode.clientHeight)
-   pre.style.transform='translateY('+(-distance*elapsed/duration)+'px)'
+   const distance=scrollOffset(plan,elapsed)*pre.clientWidth/1080
+   pre.style.transform='translateY('+(-distance)+'px)'
  }
  function show(){
    paint(elapsed,elapsed,1)
@@ -70,7 +74,7 @@ __LICENSE__
  function start(img){
    build(img);select();show();audio.volume=0;audio.play().catch(()=>{});requestAnimationFrame(loop)
    qs('aside').onclick=()=>qs('#roll').click()
-   qs('#roll').onclick=e=>{rolling=!rolling;e.target.textContent=rolling?'스크롤 정지':'스크롤 재생';qs('aside').style.overflow=rolling?'hidden':'auto';if(!rolling)pre.style.transform='none';qs('aside').scrollTop=rolling?0:elapsed/duration*(pre.offsetHeight-qs('aside').offsetHeight)}
+   qs('#roll').onclick=e=>{rolling=!rolling;e.target.textContent=rolling?'스크롤 정지':'스크롤 재생';qs('aside').style.overflow=rolling?'hidden':'auto';if(!rolling)pre.style.transform='none';qs('aside').scrollTop=rolling?0:scrollOffset(plan,elapsed)*pre.clientWidth/1080}
    bar.oninput=()=>{elapsed=Math.min(duration-.001,+bar.value);audio.currentTime=elapsed;show();if(rolling)move()}
    qs('#go').onclick=e=>{running=!running;e.target.textContent=running?'정지':'재생';if(running){audio.currentTime=elapsed;audio.play().catch(()=>{})}else audio.pause()}
    qs('#sound').onclick=e=>{audio.muted=!audio.muted;audio.volume=audio.muted?0:.45;e.target.textContent=audio.muted?'음소거':'소리 켬';if(running&&audio.paused){audio.currentTime=elapsed;audio.play().catch(()=>{})}}
