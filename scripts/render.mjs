@@ -55,7 +55,7 @@ export async function render(work,seconds,file){
       pcm.writeInt16LE(Math.round(fade*(rumble+turbines+830*notes)),2*i)
       continue
     }
-    if(work.slug==='hillside'){
+    if(work.slug==='hillside'||work.slug==='crescent'){
       const phase=2*Math.PI*t/seconds
       const breeze=.5+.32*Math.sin(phase*2-2.8)+.13*Math.cos(phase*3)
       const leaves=(high-low)*(.55+.35*Math.sin(phase*9)+.1*Math.cos(phase*21))
