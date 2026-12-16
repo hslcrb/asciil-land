@@ -36,7 +36,7 @@ function codeFrames(lines,plan){
    return frame
  }
 }
-export async function film(file,id,seconds,title,plan,lines){
+export async function film(file,id,seconds,title,plan,lines,attribution){
  const panel=createCanvas(1080,1920),p=panel.getContext('2d')
  p.fillStyle='#0b0b0c';p.fillRect(0,0,1080,1920)
  p.font='700 '+title.size+'px BusanDandiGothic'
@@ -49,7 +49,7 @@ export async function film(file,id,seconds,title,plan,lines){
  const out='public/'+id+'-studio.mp4',fps=String(plan.fps)
  try{
    const graph='[0:v]scale=1080:810:force_original_aspect_ratio=decrease,setsar=1,eq=saturation=1-0.36*exp(-1.6*t):eval=frame,fade=in:d=1.35,fade=out:st='+(seconds-1.1)+':d=1.1[v];[1:v]loop=loop=-1:size=1:start=0[still];[still][v]overlay=(W-w)/2:396+(810-h)/2[main];[main][3:v]overlay=0:1206[page];[page][2:v]overlay=0:1206,format=yuv420p[out]'
-   const proc=spawn(binary,['-loglevel','error','-y','-i',file,...tmp.flatMap(name=>['-framerate',fps,'-i',name]),'-f','rawvideo','-s','1080x'+plan.view,'-pix_fmt','rgba','-r',fps,'-i','pipe:0','-filter_complex_threads','2','-filter_complex',graph,'-map','[out]','-map','0:a','-t',String(seconds),'-c:a','copy','-c:v','libx264','-threads','2','-preset','veryfast','-crf','18','-maxrate',Math.floor(135000/seconds)+'k','-bufsize','4000k','-movflags','+faststart',out],{stdio:['pipe','inherit','inherit']})
+   const proc=spawn(binary,['-loglevel','error','-y','-i',file,...tmp.flatMap(name=>['-framerate',fps,'-i',name]),'-f','rawvideo','-s','1080x'+plan.view,'-pix_fmt','rgba','-r',fps,'-i','pipe:0','-filter_complex_threads','2','-filter_complex',graph,'-map','[out]','-map','0:a','-t',String(seconds),'-c:a','copy',...(attribution?['-metadata','comment='+attribution]:[]),'-c:v','libx264','-threads','2','-preset','veryfast','-crf','18','-maxrate',Math.floor(135000/seconds)+'k','-bufsize','4000k','-movflags','+faststart',out],{stdio:['pipe','inherit','inherit']})
    const done=once(proc,'close'),getFrame=codeFrames(lines,plan)
    for(let i=0;i<plan.frames;i++){
      if(!proc.stdin.write(getFrame(i/plan.fps)))await once(proc.stdin,'drain')

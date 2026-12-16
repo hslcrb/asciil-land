@@ -66,7 +66,7 @@ export function prepare(work,live,audio,art){
     }
     pen.restore()`:'',
  }
- const template=readFileSync('scripts/standalone.js','utf8')
+ const template=(work.attribution?'// '+work.attribution+'\n':'')+readFileSync('scripts/standalone.js','utf8')
  const emit=fields=>template.replace(/__([A-Z_]+)__/g,(_,key)=>{
    if(!(key in fields))throw Error('Missing field '+key)
    return fields[key]

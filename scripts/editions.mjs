@@ -37,7 +37,7 @@ export async function original(w){
    }
  }
  const tags=data&&await exifr.parse(data,{reviveValues:false,translateValues:true,mergeOutput:true,icc:false,xmp:false,iptc:false})
- const exif=Object.entries(tags||{}).filter(([k,v])=>!['ExifOffset','GPSInfo','MakerNote','UserComment'].includes(k)&&['string','number','boolean'].includes(typeof v))
+ const exif=Object.entries(tags||{}).filter(([k,v])=>!['ExifOffset','GPSInfo','MakerNote','UserComment','SerialNumber','LensSerialNumber'].includes(k)&&['string','number','boolean'].includes(typeof v))
  write('public/'+path,buf)
  return {path:'/'+path,width:img.width,height:img.height,size:buf.length,exif}
 }
@@ -51,13 +51,17 @@ export async function edition(w,file,live,skipFilm,art){
    return "@font-face{font-family:LxgwMunhaeMono;src:url(data:font/woff2;base64,"+bytes.toString('base64')+") format('woff2');font-weight:"+(300+index*100)+";font-display:swap}"
  }).join('\n')
  const title=fitTitle(w.title),plan=scrollPlan(lines.length,seconds)
+ if(w.titleRows){
+   if(w.titleRows.join(' ')!==w.title)throw Error('Title mismatch')
+   Object.assign(title,{rows:['《'+w.titleRows[0],w.titleRows[1]+'》'],size:54,leading:60})
+ }
  const escape=text=>text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
  const dandi=['L','M','B'].map((key,index)=>{
    const bytes=fs.readFileSync('fonts/Busan'+key+'.woff2')
    return "@font-face{font-family:BusanDandiGothic;src:url(data:font/woff2;base64,"+bytes.toString('base64')+") format('woff2');font-weight:"+(300+index*200)+";font-display:swap}"
  }).join('\n')
- const fields={TITLE:escape(w.title),HEADING:title.rows.map(escape).join('<br>'),SIZE:title.size/10.8,PLAN:JSON.stringify(plan),OFFSET:scrollOffset.toString(),H:height,W:width,D:seconds,AUDIO:audio,DATA:input(w.image),ENGINE:source,LINES:JSON.stringify(lines).replaceAll('<','\\u003c'),FONTS:fonts+dandi,LICENSE:read('fonts/OFL.txt')+'\n'+read('fonts/Busan-LICENSE.txt')}
+ const fields={TITLE:escape(w.title),HEADING:title.rows.map(escape).join('<br>'),SIZE:title.size/10.8,PLAN:JSON.stringify(plan),OFFSET:scrollOffset.toString(),H:height,W:width,D:seconds,AUDIO:audio,DATA:input(w.image),ENGINE:source,LINES:JSON.stringify(lines).replaceAll('<','\\u003c'),FONTS:fonts+dandi,LICENSE:(w.attribution||'')+'\n'+read('fonts/OFL.txt')+'\n'+read('fonts/Busan-LICENSE.txt')}
  const html=read('scripts/studio.html').replace(/__([A-Z]+)__/g,(_,key)=>fields[key])
  write('public/studio/'+id+'.html',html)
- if(!skipFilm)await film(file,id,seconds,title,plan,lines)
+ if(!skipFilm)await film(file,id,seconds,title,plan,lines,w.attribution)
 }

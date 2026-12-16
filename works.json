@@ -1,5 +1,35 @@
 [
   {
+    "slug": "asiana",
+    "title": "Thank you ASIANA!",
+    "titleRows": [
+      "Thank you",
+      "ASIANA!"
+    ],
+    "line": "색동 꼬리날개가 지나간 자리에 밤이 내린다.",
+    "layout": "flight",
+    "columns": 480,
+    "scene": "asiana.js",
+    "image": [
+      "docs/asiana-sky.png",
+      "docs/asiana.png"
+    ],
+    "illustration": "/docs/asiana.png",
+    "illustrationLabel": "비행 장면을 위해 재구성한 A380",
+    "sky": "/docs/asiana-sky.png",
+    "cover": "asiana.jpg",
+    "alt": "금빛 구름 바다와 별이 떠오르는 매직아워 하늘을 오른쪽으로 비행하는 아시아나항공 A380",
+    "origin": "비공식 헌정작 · 세로 3:4",
+    "photoUrl": "https://commons.wikimedia.org/wiki/File:Asiana_Airlines_Airbus_A380-800_(HL7626)_at_Frankfurt_Airport.jpg",
+    "attribution": "Based on Asiana Airlines Airbus A380-800 (HL7626) at Frankfurt Airport by tjdarmstadt, https://commons.wikimedia.org/wiki/File:Asiana_Airlines_Airbus_A380-800_(HL7626)_at_Frankfurt_Airport.jpg (CC BY 2.0 https://creativecommons.org/licenses/by/2.0/). Reconstructed aircraft, new lighting, sky and ASCII animation. Unofficial tribute.",
+    "credit": "tjdarmstadt 사진 · OpenAI 이미지 재구성 및 Codex 제작",
+    "prompt": "비행 중인 아시아나항공 A380 사진을 참고해 3:4 세로 항공 사진을 만들어 줘. 랜딩기어를 접은 이층 여객기가 기수를 살짝 들고 오른쪽으로 힘차게 날아간다. 흰 동체의 두 줄 창문과 글자, 날개 아래 엔진, 색동 꼬리날개가 또렷하게 보이도록. 금빛 햇살이 기수에 비치고 날개 아래 그늘에는 보랏빛이 스민다.\n\n아시아나 공식 색동 모티브의 노랑·주황·빨강·자주·남색을 하늘의 빛으로 풀어 줘. 수평선은 금빛으로 타오르고 머리 위로 갈수록 짙은 남색을 거쳐 별밤으로 이어지는 사실적인 매직아워. 발아래 넓은 구름 바다가 빠르게 지나간다.\n\n4K 문자 애니메이션에서는 항공기를 따라가다가 마지막에 오른쪽으로 떠나보낸다. 하늘에 첫 줄은 Thank you, 둘째 줄은 ASIANA!로 크게 적어 줘.",
+    "authorship": {
+      "human": "기획과 연출 · 원본 촬영 tjdarmstadt",
+      "generative": "항공기 재구성 · 노을과 별밤 · ASCII 비행 · 합성음"
+    }
+  },
+  {
     "slug": "hillside",
     "title": "바람이 불어오는 곳",
     "line": "전선이 한 번 떨리고, 지붕들 사이로 바다가 반짝였다.",

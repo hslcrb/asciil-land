@@ -11,8 +11,8 @@ export const binary=process.env.FFMPEG || (process.platform==='linux'&&process.a
 if(binary.endsWith('/linux-x64/ffmpeg')) chmodSync(binary,0o755)
 GlobalFonts.registerFromPath(require.resolve('@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-700-normal.woff'),'Postal')
 export async function render(work,seconds,file){
-  const station=work.layout==='station',portrait=work.layout==='portrait',fps=work.fps||15
-  const w=station?3840:portrait?1080:1920,h=station?2880:portrait?1620:1080
+  const tall=work.layout==='flight',station=tall||work.layout==='station',portrait=work.layout==='portrait',fps=work.fps||15
+  const w=tall?2880:station?3840:portrait?1080:1920,h=tall?3840:station?2880:portrait?1620:1080
   const small=createCanvas(w,h),screen=(portrait||station)?small:createCanvas(3840,2160)
   const output=small.getContext('2d')
   const recording=recorder(work,screen)
@@ -20,7 +20,8 @@ export async function render(work,seconds,file){
   const engine=readFileSync(work.scene,'utf8').split('let playing=')[0].replaceAll('px monospace','px Postal')
   const {capture}=recording
   const {build,paint,grid}=vm.runInNewContext('const recordedInk=recording.ink,recordedStyle=recording.styles;\n'+engine+'\n;({build,paint,grid:()=>typeof cells==="undefined"?letters:cells})',world)
-  if(work.textGrid)build(JSON.parse(input(work.image).split('source=')[1].trim().slice(0,-1)))
+  if(Array.isArray(work.image))build(await Promise.all(work.image.map(path=>loadImage(readFileSync(path)))))
+  else if(work.textGrid)build(JSON.parse(input(work.image).split('source=')[1].trim().slice(0,-1)))
   else {
   const image=input(work.image).split('base64,')[1].split('"')[0]
   build(await loadImage(Buffer.from(image,'base64')))
@@ -37,6 +38,21 @@ export async function render(work,seconds,file){
     low+=.032*(noise-low); high+=.34*(noise-high)
     const crest=work.slug==='rainbow'?.45+.23*Math.sin(.87*t)+.22*Math.sin(.38*t+1):(1+Math.sin(1.26*t+.8*Math.sin(t*.63)))/2
     const fade=Math.min(1,t*3,(seconds-t)*3)
+    if(tall){
+      const approach=Math.sin(Math.PI*t/seconds)**.65
+      const engine=2*Math.PI*(83*t-4.4*Math.log(Math.cosh((t-14)/3)))
+      const rumble=low*(2300+5800*approach)+high*(280+460*approach)
+      const turbines=approach*(320*Math.sin(engine)+140*Math.sin(engine*2.013)+47*Math.sin(engine*8.04))
+      let notes=0
+      for(const [start,hz] of [[4,220],[7,329.63],[11,369.99],[14.6,277.18],[16.3,440],[20,554.37],[23,493.88],[25,329.63]]){
+        const age=t-start
+        if(age<0||age>6)continue
+        const ph=age*hz*2*Math.PI
+        notes+=Math.min(1,age*5)*Math.exp(-age*.65)*(Math.sin(ph)+.3*Math.sin(2.002*ph))
+      }
+      pcm.writeInt16LE(Math.round(fade*(rumble+turbines+830*notes)),2*i)
+      continue
+    }
     if(work.slug==='hillside'){
       const phase=2*Math.PI*t/seconds
       const breeze=.5+.32*Math.sin(phase*2-2.8)+.13*Math.cos(phase*3)
@@ -85,7 +101,7 @@ export async function render(work,seconds,file){
     pcm.writeInt16LE(Math.round(fade*(low*13500+high*(900+4800*crest**3))),2*i)
   }
   writeFileSync('.surf.raw',pcm)
-  const proc=spawn(binary,['-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgba','-s',w+'x'+h,'-r',String(fps),'-i','pipe:0','-f','s16le','-ar','44100','-ac','1','-i','.surf.raw','-c:v','libx264','-threads','2','-preset','veryfast','-crf','19','-maxrate',Math.floor(125000/seconds)+'k','-bufsize',station?'10000k':'3000k','-pix_fmt','yuv420p','-c:a','aac','-b:a','96k','-movflags','+faststart',file],{stdio:['pipe','inherit','inherit']})
+  const proc=spawn(binary,['-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgba','-s',w+'x'+h,'-r',String(fps),'-i','pipe:0','-f','s16le','-ar','44100','-ac','1','-i','.surf.raw','-c:v','libx264','-threads','2','-preset','veryfast','-crf','19','-maxrate',Math.floor(125000/seconds)+'k','-bufsize',station?'10000k':'3000k','-pix_fmt','yuv420p','-c:a','aac','-b:a','96k','-movflags','+faststart',...(work.attribution?['-metadata','comment='+work.attribution]:[]),file],{stdio:['pipe','inherit','inherit']})
   const done=once(proc,'close')
   for(let i=0;i<seconds*fps;i++){
     if(station){

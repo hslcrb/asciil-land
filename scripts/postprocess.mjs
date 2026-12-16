@@ -104,7 +104,7 @@ function makeAlphabet(slug,alphabet,styles){
    const m=a>>4
    let light=value*(.78+.047*m)+m*1.5
    if(mode)light=Math.max(0,(value-180)*1.15+180)*(.874+.027*m)+m*.55
-   if(mode&&slug==='hillside')light=value*(.91+.019*m)+m*.4
+   if(mode&&(slug==='hillside'||slug==='asiana'))light=value*(.91+.019*m)+m*.4
    if(platform)light=5+value*(.105+2.1*(a/255)**.7)
    if(postcard)light=value*(mode?.82:.56)*(1-a/255)+Math.min(255,value*1.52)*a/255
    bytes[128*72+mode*65536+a*256+value]=Math.min(255,light)
