@@ -9,8 +9,8 @@ for(const family of families){
 }
 // The browser must have the exact same outlines before sampling the title.
 export function lettering(work){
- if(!work.titleFace)return ''
- assert.equal(work.titleFace,'Fraunces')
+ if(!work.sceneFace)return ''
+ assert.equal(work.sceneFace,'Fraunces')
  return families.map(family=>{
    const data=readFileSync('fonts/'+family+'.ttf').toString('base64')
    return "@font-face{font-family:"+family+";src:url(data:font/ttf;base64,"+data+") format('truetype');font-display:block}"

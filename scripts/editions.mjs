@@ -54,19 +54,12 @@ export async function edition(w,file,live,skipFilm,art){
  const title=fitTitle(w.title),plan=scrollPlan(lines.length,seconds)
  const stage=stageLayout(+width,+height,w.studio)
  if(stage.handoff)plan.handoff=stage.handoff
- title.face=w.titleFace
- if(w.titleRows){
-   if(w.titleRows.join(' ')!==w.title)throw Error('Title mismatch')
-   Object.assign(title,{rows:['《'+w.titleRows[0],w.titleRows[1]+'》'],size:54,leading:60})
- }
  const escape=text=>text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
  const dandi=['L','M','B'].map((key,index)=>{
    const bytes=fs.readFileSync('fonts/Busan'+key+'.woff2')
    return "@font-face{font-family:BusanDandiGothic;src:url(data:font/woff2;base64,"+bytes.toString('base64')+") format('woff2');font-weight:"+(300+index*200)+";font-display:swap}"
  }).join('\n')
- const heading=w.titleFace==='Fraunces'?
-   '《<span class="salute">'+escape(w.titleRows[0])+'</span><br><span class="nameplate">'+escape(w.titleRows[1])+'</span>》':
-   title.rows.map(escape).join('<br>')
+ const heading=title.rows.map(escape).join('<br>')
  const fields={COVER:stage.cover,STAGE:stageCSS(stage),TITLE:escape(w.title),HEADING:heading,SIZE:title.size/10.8,PLAN:JSON.stringify(plan),OFFSET:scrollOffset.toString(),H:height,W:width,D:seconds,AUDIO:audio,DATA:input(w.image),ENGINE:source,LINES:JSON.stringify(lines).replaceAll('<','\\u003c'),FONTS:fonts+dandi+lettering(w),LICENSE:(w.attribution||'')+'\n'+read('fonts/OFL.txt')+'\n'+read('fonts/Busan-LICENSE.txt')}
  const html=read('scripts/studio.html').replace(/__([A-Z]+)__/g,(_,key)=>fields[key])
  write('public/studio/'+id+'.html',html)

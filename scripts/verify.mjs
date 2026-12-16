@@ -108,3 +108,16 @@ for(const {slug,studio,seconds=30} of JSON.parse(read('works.json'))){
    assert(html.includes('"handoff":'+JSON.stringify(studio.handoff)))
  }
 }
+
+// The studio heading and the lettering drawn inside the scene are independent.
+const flight=JSON.parse(read('works.json')).find(work=>work.slug==='asiana')
+assert.equal(flight.sceneFace,'Fraunces')
+assert(!('titleRows' in flight||'titleFace' in flight))
+assert.deepEqual(fitTitle(flight.title).rows,['《Thank you ASIANA!》'])
+assert(read('studio/asiana.html').includes('<h1>《Thank you ASIANA!》</h1>'))
+for(const path of ['index.html','asiana/index.html']){
+ assert(read(path).includes('<h1>Thank you ASIANA!</h1>'))
+}
+const scene=readFileSync(flight.scene,'utf8')
+assert(scene.includes("FrauncesItalic';c.fillText('Thank you',"))
+assert(scene.includes("FrauncesSoft';c.fillText('ASIANA!',"))

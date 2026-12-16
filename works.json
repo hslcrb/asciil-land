@@ -2,10 +2,6 @@
   {
     "slug": "asiana",
     "title": "Thank you ASIANA!",
-    "titleRows": [
-      "Thank you",
-      "ASIANA!"
-    ],
     "line": "색동 꼬리날개가 지나간 자리에 밤이 내린다.",
     "layout": "flight",
     "columns": 480,
@@ -28,7 +24,7 @@
       "human": "기획과 연출 · 원본 촬영 tjdarmstadt",
       "generative": "항공기 재구성 · 노을과 별밤 · ASCII 비행 · 합성음"
     },
-    "titleFace": "Fraunces",
+    "sceneFace": "Fraunces",
     "studio": {
       "anchorY": 0,
       "handoff": [

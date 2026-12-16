@@ -22,6 +22,6 @@ export default function Gallery(){
    return ()=>{controller.abort();clearInterval(interval);document.removeEventListener('visibilitychange',refresh)}
  },[])
  return <div className="gallery">{works.map(w=><a className={'card '+(w.layout||'')} href={'/'+w.slug+'/'} key={w.slug}>
- <img src={'/'+w.cover} alt={w.alt||''}/><div className="caption"><div><h1>{w.titleRows?.join('\n')||w.title}</h1><p>{w.line}</p></div>
+ <img src={'/'+w.cover} alt={w.alt||''}/><div className="caption"><div><h1>{w.title}</h1><p>{w.line}</p></div>
  <span className="start">▶　{w.seconds??30}초</span></div><Credits work={w} compact/></a>)}</div>
 }

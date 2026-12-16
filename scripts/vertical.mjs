@@ -46,18 +46,10 @@ export async function film(file,id,seconds,title,plan,lines,attribution,stage){
    p.fillStyle='#0b0b0c';p.fillRect(0,0,1080,1920)
  }
  p.fillStyle='#f0eff1';p.textAlign='center';p.textBaseline='middle'
- const bracket='700 '+title.size+'px BusanDandiGothic'
+ p.font='700 '+title.size+'px BusanDandiGothic'
  title.rows.forEach((text,i)=>{
    const y=title.center+(i-(title.rows.length-1)/2)*title.leading
-   p.font=bracket
-   if(title.face!=='Fraunces')return p.fillText(text,516,y)
-   const sign=i?'》':'《',body=text.replace(sign,'')
-   const b=p.measureText(sign).width,side=i?1:-1
-   p.font=i?'67px FrauncesSoft':'54px FrauncesItalic'
-   const width=p.measureText(body).width
-   if(width+b>760)throw Error('Title exceeds reserved width')
-   p.fillText(body,516-side*b/2,y)
-   p.font=bracket;p.fillText(sign,516+side*width/2,y)
+   p.fillText(text,516,y)
  })
  const fade=createCanvas(1080,plan.view),f=fade.getContext('2d'),g=f.createLinearGradient(0,0,0,plan.view)
  for(const [n,a] of [[0,1],[.07,1],[.30,0],[.70,0],[.93,1],[1,1]])g.addColorStop(n,'rgba(11,11,12,'+a+')')

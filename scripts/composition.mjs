@@ -75,7 +75,5 @@ export function stageCSS(layout){
  section{grid-row:1/3;display:block;position:relative;min-height:0}
  section canvas{position:absolute;max-height:none;width:${w/10.8}cqw;height:${h/10.8}cqw;left:${x/10.8}cqw;top:${y/10.8}cqw}
  section::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(${stops.join(',')});opacity:var(--heading,1)}
- main h1{z-index:2;opacity:var(--heading,1);text-shadow:0 2px 12px #0005}
- .salute{font:normal 5cqw/1 FrauncesItalic}
- .nameplate{font:normal 6.2cqw/1 FrauncesSoft}`
+ main h1{z-index:2;opacity:var(--heading,1);text-shadow:0 2px 12px #0005}`
 }
