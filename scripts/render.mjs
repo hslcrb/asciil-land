@@ -1,4 +1,4 @@
-import {compiler} from './compiler.mjs'
+import {createHash} from 'node:crypto'
 import {createCanvas,loadImage,GlobalFonts} from '@napi-rs/canvas'
 import {readFileSync,writeFileSync,chmodSync,statSync} from 'node:fs'
 import {spawn} from 'node:child_process'
@@ -16,7 +16,8 @@ export async function render(work,seconds,file){
   const output=small.getContext('2d')
   const world={document:{querySelector:()=>screen,createElement:()=>createCanvas(1,1)}}
   const engine=readFileSync(work.scene,'utf8').split('let playing=')[0].replaceAll('px monospace','px Postal')
-  const track=compiler(work,fps,seconds)
+  const track=createHash("sha256")
+  function capture(chars){ track.update(Array.isArray(chars)?chars.join(""):chars) }
   const {build,paint,grid}=vm.runInNewContext(engine+'\n;({build,paint,grid:()=>typeof cells==="undefined"?letters:cells})',world)
   if(work.textGrid)build(JSON.parse(readFileSync(work.image,'utf8').split('source=')[1].trim().slice(0,-1)))
   else {
@@ -54,17 +55,19 @@ export async function render(work,seconds,file){
   for(let i=0;i<seconds*fps;i++){
     if(station){
       const raw=paint(i/fps,true)
-      track.capture(grid(),raw,w,h)
+      capture(grid())
       if(!proc.stdin.write(raw))await once(proc.stdin,'drain')
       continue
     }
     paint(i/fps,i/fps,1)
     if(!portrait)output.drawImage(screen,0,0,w,h)
     const raw=small.data()
-    track.capture(grid(),raw,w,h)
+    capture(grid())
     if(!proc.stdin.write(raw)) await once(proc.stdin,'drain')
   }
   proc.stdin.end()
   if((await done)[0]!==0||statSync(file).size<1024)throw Error('Encoding failed')
-  return track.finish()
+  const digest=track.digest('hex')
+  console.log(work.slug,seconds*fps,'frames',digest)
+  return digest
 }

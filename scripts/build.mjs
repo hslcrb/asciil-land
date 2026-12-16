@@ -1,9 +1,11 @@
 import {original,edition} from './editions.mjs'
-import {readFileSync,writeFileSync,mkdirSync,copyFileSync,unlinkSync} from 'node:fs'
+import {cpSync,rmSync,readFileSync,writeFileSync,mkdirSync,copyFileSync,unlinkSync} from 'node:fs'
 import {render} from './render.mjs'
 const read=p=>readFileSync(p,'utf8')
 const write=(path,data)=>{mkdirSync(path.slice(0,path.lastIndexOf('/')),{recursive:true});writeFileSync(path,data)}
 mkdirSync('public',{recursive:true})
+cpSync('fonts','public/fonts',{recursive:true})
+rmSync('public/code',{recursive:true,force:true})
 const works=JSON.parse(read('works.json'))
 for(const work of works){
  if(typeof work.prompt!=='string'||!work.prompt.trim())throw Error('Missing image prompt: '+work.slug)
@@ -23,6 +25,8 @@ for(const work of works){
  let page=read('scripts/player.html').replace('__TITLE__',title).replace('__SECONDS__',seconds)
  if(work.layout==='station')page=page.replaceAll('16/9','4/3')
  if(work.layout==='portrait')page=page.replaceAll('16/9','2/3').replace('300px','250px')
+ const vertical=page.replaceAll(work.layout==='station'?'4/3':work.layout==='portrait'?'2/3':'16/9','9/16').replace('max(300px','max(0px')
+ write('public/frames/'+slug+'-studio/index.html',vertical.replace('__MEDIA__','/'+slug+'-studio.mp4'))
  write('public/frames/'+slug+'/index.html',page.replace('__MEDIA__','/'+slug+'.mp4'))
  const single=page.replace('__MEDIA__','data:video/mp4;base64,'+readFileSync(file).toString('base64'))
  if(Buffer.byteLength(single)>25*1024*1024)throw Error('Standalone exceeds asset limit')
@@ -35,6 +39,6 @@ for(const work of works){
    .replace('바람','속도').replace('4K PNG','PNG').replace('min-width:min(94vw,620px)','min-width:min(94vw,320px)')
  for(const [src,path] of [['source.js',image],['summer.js',scene]])
    live=live.replace('<script src="'+src+'"></script>',()=>'<script>'+read(path)+'</script>')
- edition(work,file,live,process.argv.includes('--skip-film'))
+ await edition(work,file,live,process.argv.includes('--skip-film'))
  write('public/live/'+slug+'/index.html',live)
 }

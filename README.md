@@ -36,4 +36,8 @@ postcard.html을 저장한 뒤 브라우저에서 열면 된다. 코드가 보�
 
 [제작 일지](https://asciiland.rhee.life/journal/)는 DEVLOG.md에서 자동 생성한다. 그림은 docs/에 넣고 /docs/파일명으로 연결한다. 작품 원본은 originals/에 slug와 같은 이름으로 둔다. 공개하지 않을 작품은 원본을 커밋하지 않고 publishOriginal을 false로 설정한다.
 
-Node 24, Python 3, Linux x64에서 npm ci 후 npm run build를 실행한다. Python 3 실행 경로는 PYTHON 환경 변수로 바꿀 수 있다. 모든 작품의 9:16 MP4와 독립 인터랙티브 HTML, JavaScript, Python 코드를 함께 빌드한다. 파이썬의 --check 옵션은 전 프레임의 문자 격자를 검증한다. --frame 0은 첫 장을 원래 문자 수로 출력한다. 전체 효과와 소리가 필요한 경우 저장소 루트에서 python3 out/code/busan.py --render처럼 실행한다. 터미널 재생은 화면 크기에 맞춘 미리보기다.
+Node 24와 Linux x64에서 npm ci 후 npm run build를 실행한다. 기본 영상과 9:16 영상을 한 페이지에서 볼 수 있다. 인터랙티브 HTML에는 폰트를 포함하고 다운로드용 JavaScript에는 장면, 소리, 입력 자료를 함께 담는다.
+
+예를 들어 빈 폴더에 busan.js를 저장하고 `node busan.js`를 실행한 뒤 생성된 busan.html을 연다. 같은 이름의 HTML이 이미 있으면 번호를 붙여 새 파일을 만든다. 인터넷 연결이나 패키지 설치는 필요 없다. 소리는 음량을 올려 시작한다.
+
+코드용 글꼴은 LXGW WenKai Mono KR Light, Regular, Medium이다. [SIL OFL 1.1](fonts/OFL.txt)에 따라 원본 WOFF2를 포함한다. 글꼴 출처는 projectnoonnu/2604-1@1.1이다.

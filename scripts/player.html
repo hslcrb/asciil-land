@@ -1,12 +1,13 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>__TITLE__</title>
 <style>
-*{box-sizing:border-box}body{background:#101410;color:#f5f2e5;margin:0;font:14px system-ui;display:grid;place-items:center;min-height:100svh}
+*{box-sizing:border-box}body{background:#09090a;color:#efeff1;margin:0;font:14px system-ui;display:grid;place-items:center;min-height:100svh}
 main{width:min(100%,max(300px,calc((100svh - 96px)*16/9)))}
 video{width:100%;aspect-ratio:16/9;display:block;background:black;border-radius:10px}
 nav{height:96px;padding:12px 4px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 button{cursor:pointer;color:inherit;background:none;border:0;font:inherit;padding:6px}
-input{accent-color:#ff946f;margin:0;cursor:pointer}#seek{width:100%}#vol{width:min(22vw,130px)}time{margin-right:auto;font:13px monospace}
+input{accent-color:#dfdfe5;margin:0;cursor:pointer}#seek{width:100%}#vol{width:min(22vw,130px)}time{margin-right:auto;font:13px monospace}
 @media(max-width:440px){nav{gap:4px}button{font-size:12px}time{font-size:11px}}
+@media(max-width:340px){nav{gap:2px;padding:8px 0}time{font-size:10px}button{padding:4px}#vol{width:18vw}}
 </style>
 <main><video muted autoplay loop playsinline src="__MEDIA__"></video>
 <nav><input id="seek" type="range" min="0" max="__SECONDS__" step=".01" value="0" aria-label="재생 위치">
