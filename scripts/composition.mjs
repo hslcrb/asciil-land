@@ -34,33 +34,6 @@ export function scrollOffset(plan,time){
  return plan.distance*(t<.5?progress:1-progress)
 }
 
-// Canonical coordinates shared by the 1080×1920 film and the HTML player.
-export function stageLayout(width,height,options={}){
- assert(width>0&&height>0)
- const cover=width*3<=height*4
- const top=cover?0:396,box=1206-top
- const scale=(cover?Math.max:Math.min)(1080/width,box/height)
- const even=n=>2*Math.round(n/2)
- const w=even(width*scale),h=even(height*scale)
- const {anchorX=.5,anchorY=.5,handoff}=options
- assert([anchorX,anchorY].every(v=>v>=0&&v<=1))
- const x=even((1080-w)*anchorX),y=top+even((box-h)*anchorY)
- if(cover)assert(x<=0&&y<=0&&x+w>=1080&&y+h>=1206)
- if(handoff)assert(cover&&handoff[0]>=0&&handoff[1]>handoff[0])
- const shade=cover?[[0,.86],[220,.72],[330,.65],[450,.24],[564,0]]:[]
- return {cover,x,y,w,h,shade,handoff}
-}
-export function stageCSS(layout){
- if(!layout.cover)return ''
- const {x,y,w,h,shade}=layout
- const stops=shade.map(([pos,alpha])=>'rgba(11,11,12,'+alpha+') '+pos/10.8+'cqw')
- return `
- section{grid-row:1/3;display:block;position:relative;min-height:0}
- section canvas{position:absolute;max-height:none;width:${w/10.8}cqw;height:${h/10.8}cqw;left:${x/10.8}cqw;top:${y/10.8}cqw}
- section::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(${stops.join(',')});opacity:var(--heading,1)}
- main h1{z-index:2;opacity:var(--heading,1);text-shadow:0 2px 12px #0005}`
-}
-
 // Only the catalogue name may enter the heading. Scene fonts stay in the canvas.
 export function studioTitle(work){
  const name=work.title

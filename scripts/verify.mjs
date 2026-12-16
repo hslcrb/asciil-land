@@ -79,19 +79,26 @@ for(const {title,slug,seconds=30,authorship} of JSON.parse(read('works.json'))){
 const long=fitTitle('비가 그친 어느 여름날 부산역 앞 광장에서 올려다본 구름과 푸른 하늘의 기억')
 assert(long.width<=760&&long.size<65&&!long.text.includes('\n'))
 
-import {stageLayout,stageCSS} from './composition.mjs'
-for(const [width,height] of [[4,3],[3,4],[2,3],[9,16],[1,1]]){
+import {stageFor} from './stages.mjs'
+for(const [width,height] of [[4,3],[3840,2880],[1236,928],[1447,1087],[16,9],[1,1]]){
+ const stage=stageFor({},width,height)
+ assert.equal(stage.kind,'landscape')
+ assert.equal(stage.fit,'scale=1080:810:force_original_aspect_ratio=decrease')
+ assert.equal(stage.composite,'[still][v]overlay=(W-w)/2:396+(810-h)/2')
+ assert.equal(stage.css+stage.dissolve+stage.onFrame,'')
+}
+for(const [width,height] of [[3,4],[2,3],[9,16]]){
  for(const anchor of [0,.5,1]){
-   const stage=stageLayout(width,height,{anchorX:anchor,anchorY:anchor})
+   const stage=stageFor({studio:{anchorX:anchor,anchorY:anchor}},width,height)
    const {w,h,x,y}=stage
-   assert(stage.cover&&x<=0&&y<=0&&x+w>=1080&&y+h>=1206)
+   assert(stage.kind==='portrait'&&x<=0&&y<=0&&x+w>=1080&&y+h>=1206)
    assert(w===1080||h===1206)
    assert(Math.abs(w*height-h*width)<=Math.max(width,height))
-   assert(stageCSS(stage).includes('linear-gradient'))
+   assert(stage.css.includes('linear-gradient')&&!stage.dissolve&&!stage.onFrame)
  }
 }
-assert.equal(stageLayout(16,9).cover,false)
-assert.throws(()=>stageLayout(4,3,{anchorX:1.1}))
+assert.throws(()=>stageFor({studio:{profile:'asiana'}},3,4))
+assert.throws(()=>stageFor({studio:{anchorX:.5}},4,3))
 for(const {slug,sceneFonts=[],sceneLicense} of JSON.parse(read('works.json')))
 for(const file of [...sceneFonts.map(f=>f+'.ttf'),sceneLicense].filter(Boolean)){
  const bytes=readFileSync('fonts/'+file)
@@ -101,13 +108,15 @@ for(const file of [...sceneFonts.map(f=>f+'.ttf'),sceneLicense].filter(Boolean))
    assert(read(path).includes(data),'Missing '+file+' in '+path)
  }
 }
-for(const {slug,studio,seconds=30} of JSON.parse(read('works.json'))){
- const html=read('studio/'+slug+'.html')
- assert(!/__STAGE__|__COVER__/.test(html))
- if(studio?.handoff){
-   assert(studio.handoff[1]<=seconds)
-   assert(html.includes('"handoff":'+JSON.stringify(studio.handoff)))
- }
+for(const work of JSON.parse(read('works.json'))){
+ const html=read('studio/'+work.slug+'.html')
+ assert(!/__STAGE__|__FRAME__/.test(html))
+ const [,width,height]=html.match(/<canvas width="(\d+)" height="(\d+)"/)
+ const stage=stageFor(work,+width,+height)
+ assert.equal(html.includes('section::after'),+height>+width)
+ assert.equal(html.includes("setProperty('--heading'"),work.slug==='asiana')
+ if(work.layout==='station')assert(stage.kind==='landscape'&&width*3===height*4)
+ if(work.slug==='asiana')assert(stage.kind==='asiana'&&stage.y===0&&stage.dissolve)
 }
 
 // The studio heading and the lettering drawn inside the scene are independent.

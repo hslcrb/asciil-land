@@ -9,9 +9,6 @@
     "illustration": "/docs/crescent.png",
     "illustrationLabel": "2024년 초 사진을 바탕으로 복원한 하늘",
     "cover": "crescent.jpg",
-    "studio": {
-      "anchorX": 0.41
-    },
     "alt": "초승달 아래로 분홍빛 구름이 흐르고 앙상한 가지와 교회 첨탑 뒤로 노을이 번지는 겨울 저녁",
     "origin": "2024년 초 · 제공 사진 기반 AI 복원",
     "credit": "작가 사진 제공 및 연출 · OpenAI 이미지 복원 및 Codex 제작",
@@ -51,11 +48,7 @@
     ],
     "sceneLicense": "Fraunces-OFL.txt",
     "studio": {
-      "anchorY": 0,
-      "handoff": [
-        13.3,
-        14.5
-      ]
+      "profile": "asiana"
     }
   },
   {
@@ -93,9 +86,6 @@
     "authorship": {
       "human": "수학여행 사진 제공 · 기억과 연출",
       "generative": "은하수 원화 재구성 · ASCII 변환 · 움직임 · 합성음"
-    },
-    "studio": {
-      "anchorX": 0.76
     }
   },
   {
@@ -114,9 +104,6 @@
     "authorship": {
       "human": "작가 직접 촬영 · 연출",
       "generative": "ASCII 변환 · 구름 움직임 · 합성음"
-    },
-    "studio": {
-      "anchorX": 0.08
     }
   },
   {
@@ -135,9 +122,6 @@
     "authorship": {
       "human": "작가 제공 사진 · 연출",
       "generative": "ASCII 변환 · 열차와 승객 움직임 · 합성음"
-    },
-    "studio": {
-      "anchorX": 0
     }
   },
   {

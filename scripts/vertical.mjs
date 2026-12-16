@@ -38,13 +38,7 @@ function codeFrames(lines,plan){
 }
 export async function film(file,id,seconds,title,plan,lines,attribution,stage){
  const panel=createCanvas(1080,1920),p=panel.getContext('2d')
- if(stage.cover){
-   const wash=p.createLinearGradient(0,0,0,1206)
-   for(const [y,a] of stage.shade)wash.addColorStop(y/1206,'rgba(11,11,12,'+a+')')
-   p.fillStyle=wash;p.fillRect(0,0,1080,1206)
- }else{
-   p.fillStyle='#0b0b0c';p.fillRect(0,0,1080,1920)
- }
+ stage.background(p)
  p.fillStyle='#f0eff1';p.textAlign='center';p.textBaseline='middle'
  p.font=title.font
  p.fillText(title.text,516,title.center)
@@ -54,10 +48,7 @@ export async function film(file,id,seconds,title,plan,lines,attribution,stage){
  const tmp=[panel,fade].map((cv,i)=>{const name='.studio-'+i+'.png';fs.writeFileSync(name,cv.toBuffer('image/png'));return name})
  const out='public/'+id+'-studio.mp4',fps=String(plan.fps)
  try{
-   const {w,h,x,y,handoff}=stage
-   const fit=stage.cover?'scale='+w+':'+h+',crop=1080:1206:'+(-x)+':'+(-y)+',pad=1080:1920:0:0':'scale='+w+':'+h
-   const dissolve=handoff?',format=rgba,fade=out:st='+handoff[0]+':d='+(handoff[1]-handoff[0]).toFixed(3)+':alpha=1':''
-   const composite=stage.cover?'[v][still]overlay=0:0':'[still][v]overlay='+x+':'+y
+   const {fit,dissolve,composite}=stage
    const graph='[0:v]'+fit+',setsar=1,fps='+fps+',eq=saturation=1-0.36*exp(-1.6*t):eval=frame,fade=in:d=1.35,fade=out:st='+(seconds-1.1)+':d=1.1[v];[1:v]loop=loop=-1:size=1:start=0'+dissolve+'[still];'+composite+'[main];[main][3:v]overlay=0:1206[page];[page][2:v]overlay=0:1206,format=yuv420p[out]'
    const proc=spawn(binary,['-loglevel','error','-y','-i',file,...tmp.flatMap(name=>['-framerate',fps,'-i',name]),'-f','rawvideo','-s','1080x'+plan.view,'-pix_fmt','rgba','-r',fps,'-i','pipe:0','-filter_complex_threads','2','-filter_complex',graph,'-map','[out]','-map','0:a','-t',String(seconds),'-c:a','copy',...(attribution?['-metadata','comment='+attribution]:[]),'-c:v','libx264','-threads','2','-preset','veryfast','-crf','18','-maxrate',Math.floor(135000/seconds)+'k','-bufsize','4000k','-movflags','+faststart',out],{stdio:['pipe','inherit','inherit']})
    const done=once(proc,'close'),getFrame=codeFrames(lines,plan)

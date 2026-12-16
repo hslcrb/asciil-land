@@ -60,15 +60,11 @@ __LICENSE__
    pre.style.transform='translateY('+(-distance)+'px)'
  }
  function show(){
-   if(plan.handoff){
-     const [begin,end]=plan.handoff
-     qs('main').style.setProperty('--heading',Math.max(0,Math.min(1,(end-elapsed)/(end-begin))))
-   }
+   __FRAME__
    paint(elapsed,elapsed,1)
    const light=Math.min(1,elapsed/1.35,(duration-elapsed)/1.1)
    screen.style.opacity=light
    screen.style.filter='brightness('+(.72+.28*light)+') saturate('+(.68+.32*light)+')'
-   if(!__COVER__)screen.style.transform='scale('+(1+.016*(1-light))+')'
    qs('time').textContent=elapsed.toFixed(1)+'s'
    bar.value=elapsed
  }
