@@ -31,3 +31,9 @@ postcard.html을 저장한 뒤 브라우저에서 열면 된다. 코드가 보�
 빌드가 works.json을 공개 목록으로 내보낸다. 갤러리는 첫 화면, 탭 복귀, 활성 상태에서 60초마다 /works.json을 읽는다. 작품 파일과 경로는 main 배포가 끝나면 함께 열린다.
 
 작품 페이지 아래 **이미지 프롬프트**를 펼치면 실제 요청을 정리한 한국어 문구를 복사할 수 있다. 새 작품을 등록할 때 works.json의 prompt에 최종 이미지 설명을 넣는다.
+
+## 영상과 코드
+
+[제작 일지](https://asciiland.rhee.life/journal/)는 DEVLOG.md에서 자동 생성한다. 그림은 docs/에 넣고 /docs/파일명으로 연결한다. 작품 원본은 originals/에 slug와 같은 이름으로 둔다. 공개하지 않을 작품은 원본을 커밋하지 않고 publishOriginal을 false로 설정한다.
+
+Node 24, Python 3, Linux x64에서 npm ci 후 npm run build를 실행한다. Python 3 실행 경로는 PYTHON 환경 변수로 바꿀 수 있다. 모든 작품의 9:16 MP4와 독립 인터랙티브 HTML, JavaScript, Python 코드를 함께 빌드한다. 파이썬의 --check 옵션은 전 프레임의 문자 격자를 검증한다. --frame 0은 첫 장을 원래 문자 수로 출력한다. 전체 효과와 소리가 필요한 경우 저장소 루트에서 python3 out/code/busan.py --render처럼 실행한다. 터미널 재생은 화면 크기에 맞춘 미리보기다.

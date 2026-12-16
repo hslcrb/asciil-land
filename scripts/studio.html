@@ -1,0 +1,66 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>__TITLE__ · ASCII LAND</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080c0d;color:#edf6f2;font:14px system-ui;display:grid;place-items:center;min-height:100svh}
+main{width:min(100vw,56.25svh);aspect-ratio:9/16;display:grid;grid-template-rows:7% 55% 6% 24% 8%;background:#111919;container-type:inline-size}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between;padding:0 5%;gap:2%;font:600 3cqw monospace}
+header span,nav{color:#98dfc0}section{display:grid;place-items:center;overflow:hidden;background:#090e0e}
+canvas{display:block;width:100%;height:auto;max-height:100%;object-fit:contain}
+aside{overflow:hidden;mask-image:linear-gradient(transparent,#000 18%,#000 77%,transparent)}
+pre{margin:0;padding:0 4%;font:2.75cqw/5.35cqw monospace;will-change:transform;color:#c4d5d1}
+b{color:#ffad82;font-weight:400}button,select{background:transparent;color:inherit;border:0;font:inherit;cursor:pointer;padding:6px 0}
+input{min-width:0;width:42%;accent-color:#9bebc9}option{background:#111919}button:focus-visible{outline:2px solid}
+</style>
+<main><header><span>ASCII LAND / 01</span>__TITLE__</header>
+<section><canvas width="3840" height="__H__"></canvas></section>
+<nav>PROCESS　·　SOURCE <select aria-label="소스 언어"><option>JavaScript</option><option>Python</option></select><button id="roll">스크롤 정지</button></nav>
+<aside><pre></pre></aside>
+<footer><button id="go">정지</button><input aria-label="재생 위치" type="range" min="0" step=".01" max="__D__" value="0"><time></time><button id="sound">음소거</button><button id="wide">⛶</button></footer>
+</main><audio muted loop src="data:audio/mp4;base64,__AUDIO__"></audio>
+<script>__DATA__</script>
+<script>__ENGINE__
+;(()=>{
+ const qs=q=>document.querySelector(q),audio=qs('audio'),bar=qs('input'),screen=qs('canvas'),pre=qs('pre')
+ const sources=__LINES__,duration=+bar.max
+ let lines,rolling=true,running=true,elapsed=0,previous=0,lastDraw=-1
+ function select(){
+   lines=sources[qs('select').selectedIndex]
+   pre.replaceChildren(...lines.map((line,i)=>{
+     const row=document.createElement('div'),n=document.createElement('b')
+     n.textContent=String(i+1).padStart(3,'0')+'  '
+     row.append(n,line);return row
+   }))
+   move()
+ }
+ function move(){
+   const distance=Math.max(0,pre.offsetHeight-pre.parentNode.clientHeight)
+   pre.style.transform='translateY('+(-distance*elapsed/duration)+'px)'
+ }
+ function show(){
+   paint(elapsed,elapsed,1)
+   const light=Math.min(1,elapsed/1.35,(duration-elapsed)/1.1)
+   screen.style.opacity=light
+   screen.style.filter='brightness('+(.72+.28*light)+') saturate('+(.68+.32*light)+')'
+   screen.style.transform='scale('+(1+.016*(1-light))+')'
+   qs('time').textContent=elapsed.toFixed(1)+'s'
+   bar.value=elapsed
+ }
+ function loop(now){
+   if(running){
+     elapsed=audio.paused?(elapsed+Math.min(.15,(now-previous)/1000))%duration:audio.currentTime%duration
+     if(now-lastDraw>=64){show();lastDraw=now}
+     if(rolling)move()
+   }
+   previous=now;requestAnimationFrame(loop)
+ }
+ function start(img){
+   build(img);select();show();audio.volume=0;audio.play().catch(()=>{});requestAnimationFrame(loop)
+   qs('select').onchange=select
+   qs('#roll').onclick=e=>{rolling=!rolling;e.target.textContent=rolling?'스크롤 정지':'스크롤 재생';qs('aside').style.overflow=rolling?'hidden':'auto';if(!rolling)pre.style.transform='none';qs('aside').scrollTop=rolling?0:elapsed/duration*(pre.offsetHeight-qs('aside').offsetHeight)}
+   bar.oninput=()=>{elapsed=Math.min(duration-.001,+bar.value);audio.currentTime=elapsed;show();if(rolling)move()}
+   qs('#go').onclick=e=>{running=!running;e.target.textContent=running?'정지':'재생';if(running){audio.currentTime=elapsed;audio.play().catch(()=>{})}else audio.pause()}
+   qs('#sound').onclick=e=>{audio.muted=!audio.muted;audio.volume=audio.muted?0:.45;e.target.textContent=audio.muted?'음소거':'소리 켬';if(running&&audio.paused){audio.currentTime=elapsed;audio.play().catch(()=>{})}}
+   qs('#wide').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()
+ }
+ if(typeof source==='string'&&source.startsWith('data:')){const img=new Image();img.onload=()=>start(img);img.src=source}else start(source)
+})()
+</script></html>

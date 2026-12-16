@@ -1,3 +1,4 @@
+import {compiler} from './compiler.mjs'
 import {createCanvas,loadImage,GlobalFonts} from '@napi-rs/canvas'
 import {readFileSync,writeFileSync,chmodSync,statSync} from 'node:fs'
 import {spawn} from 'node:child_process'
@@ -5,7 +6,7 @@ import {once} from 'node:events'
 import vm from 'node:vm'
 import {createRequire} from 'node:module'
 const require=createRequire(import.meta.url)
-const binary=process.env.FFMPEG || (process.platform==='linux'&&process.arch==='x64'?require.resolve('@ffmpeg-installer/linux-x64/ffmpeg'):'ffmpeg')
+export const binary=process.env.FFMPEG || (process.platform==='linux'&&process.arch==='x64'?require.resolve('@ffmpeg-installer/linux-x64/ffmpeg'):'ffmpeg')
 if(binary.endsWith('/linux-x64/ffmpeg')) chmodSync(binary,0o755)
 GlobalFonts.registerFromPath(require.resolve('@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-700-normal.woff'),'Postal')
 export async function render(work,seconds,file){
@@ -15,7 +16,8 @@ export async function render(work,seconds,file){
   const output=small.getContext('2d')
   const world={document:{querySelector:()=>screen,createElement:()=>createCanvas(1,1)}}
   const engine=readFileSync(work.scene,'utf8').split('let playing=')[0].replaceAll('px monospace','px Postal')
-  const {build,paint}=vm.runInNewContext(engine+'\n;({build,paint})',world)
+  const track=compiler(work,fps,seconds)
+  const {build,paint,grid}=vm.runInNewContext(engine+'\n;({build,paint,grid:()=>typeof cells==="undefined"?letters:cells})',world)
   if(work.textGrid)build(JSON.parse(readFileSync(work.image,'utf8').split('source=')[1].trim().slice(0,-1)))
   else {
   const image=readFileSync(work.image,'utf8').split('base64,')[1].split('"')[0]
@@ -51,13 +53,18 @@ export async function render(work,seconds,file){
   const done=once(proc,'close')
   for(let i=0;i<seconds*fps;i++){
     if(station){
-      if(!proc.stdin.write(paint(i/fps,true)))await once(proc.stdin,'drain')
+      const raw=paint(i/fps,true)
+      track.capture(grid(),raw,w,h)
+      if(!proc.stdin.write(raw))await once(proc.stdin,'drain')
       continue
     }
     paint(i/fps,i/fps,1)
     if(!portrait)output.drawImage(screen,0,0,w,h)
-    if(!proc.stdin.write(small.data())) await once(proc.stdin,'drain')
+    const raw=small.data()
+    track.capture(grid(),raw,w,h)
+    if(!proc.stdin.write(raw)) await once(proc.stdin,'drain')
   }
   proc.stdin.end()
   if((await done)[0]!==0||statSync(file).size<1024)throw Error('Encoding failed')
+  return track.finish()
 }

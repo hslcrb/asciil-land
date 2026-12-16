@@ -1,3 +1,4 @@
+import {original,edition} from './editions.mjs'
 import {readFileSync,writeFileSync,mkdirSync,copyFileSync,unlinkSync} from 'node:fs'
 import {render} from './render.mjs'
 const read=p=>readFileSync(p,'utf8')
@@ -7,6 +8,9 @@ const works=JSON.parse(read('works.json'))
 for(const work of works){
  if(typeof work.prompt!=='string'||!work.prompt.trim())throw Error('Missing image prompt: '+work.slug)
 }
+for(const w of works)w.asset=await original(w)
+mkdirSync('public/docs',{recursive:true})
+for(const name of read('DEVLOG.md').matchAll(/!\[[^\]]*\]\((\/docs\/[A-Za-z0-9_.-]+)\)/g))copyFileSync('.'+name[1],'public'+name[1])
 write('public/works.json',JSON.stringify(works))
 for(const work of works){
  const {slug,cover,scene,image,title}=work,seconds=work.seconds??30
@@ -31,5 +35,6 @@ for(const work of works){
    .replace('바람','속도').replace('4K PNG','PNG').replace('min-width:min(94vw,620px)','min-width:min(94vw,320px)')
  for(const [src,path] of [['source.js',image],['summer.js',scene]])
    live=live.replace('<script src="'+src+'"></script>',()=>'<script>'+read(path)+'</script>')
+ edition(work,file,live,process.argv.includes('--skip-film'))
  write('public/live/'+slug+'/index.html',live)
 }

@@ -13,3 +13,24 @@ article.station{max-width:min(100%,max(640px,calc((100svh - 275px)*4/3)))}
 .station iframe{height:calc(75cqw + 96px)}
 .credits{margin:0 0 20px;line-height:1.55;word-break:keep-all}
 .credits p{margin:2px 0}
+.editions,.original{border-top:1px solid #40493f;padding:18px 0}
+.editions h2{font-size:17px;margin:0}.editions small{color:#ffac89;font:12px monospace}
+.editions div{display:flex;gap:12px 18px;align-items:center;flex-wrap:wrap;margin:17px 0;font-size:14px}
+.studio{background:#cce8d6;color:#14221b;border-radius:24px;padding:10px 16px}.studio:hover{background:white;color:#14221b}
+.editions summary,.original summary{cursor:pointer;color:#ffb196}.editions details{font-size:13px;line-height:1.8}
+.original img{width:100%;margin-top:16px}.original a{display:block;margin-top:14px}.original dl div{display:flex;justify-content:space-between;overflow-wrap:anywhere}
+.journal{padding-bottom:10vh}.mast{padding:6vw 0 5vw;border-bottom:1px solid #414b40}
+.mast div,.journal small,.journal strong{font:12px monospace;letter-spacing:.09em;color:#ffac89}
+.mast h1{font:500 clamp(52px,8vw,116px)/1.24 serif;letter-spacing:-.065em;margin:18px 0}
+.mast span{color:#ff946f}.mast p{font-size:16px}
+.reader{display:grid;grid-template-columns:26% minmax(0,1fr);gap:8%;align-items:start}
+.reader nav{position:sticky;top:20px;max-height:92svh;overflow:auto;padding:36px 0}
+.reader nav a{display:flex;gap:14px;color:#c9d1c7;line-height:1.55;font-size:14px;padding:10px 0;word-break:keep-all}
+.reader nav a:hover,.reader section a{color:#ffae88}.reader nav small{line-height:1.8}
+.reader strong{display:block;margin-bottom:18px}.reader section{max-width:730px;padding:50px 0;border-bottom:1px solid #414b40;word-break:keep-all;overflow-wrap:anywhere}
+.reader h2{font:500 clamp(30px,3.3vw,50px)/1.35 serif;letter-spacing:-.05em;margin:16px 0 28px}
+.reader section p,.reader li{font-size:17px;color:#d9dfd4;line-height:1.95;margin:0 0 24px}
+.reader img{max-width:100%;height:auto;display:block;border-radius:4px;margin:30px auto}
+.reader table{border-collapse:collapse;margin-bottom:28px}.reader td,.reader th{padding:10px;border-bottom:1px solid #40493f;text-align:left}
+.reader pre{overflow:auto}.reader code{color:#c6ebdc;font-size:.9em}
+@media(max-width:760px){.reader{display:block}.reader nav{position:static;max-height:235px;border-bottom:1px solid #414b40}.reader section p{font-size:16px}.mast{padding:30px 0}}
