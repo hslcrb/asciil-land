@@ -9,3 +9,7 @@ article.portrait{max-width:clamp(310px,calc((100svh - 275px)*2/3),600px)}
 article.portrait iframe{height:calc(150cqw + 96px)}
 .card.portrait img{object-position:center 49%}
 .gallery{align-items:start}
+article.station{max-width:min(100%,max(640px,calc((100svh - 275px)*4/3)))}
+.station iframe{height:calc(75cqw + 96px)}
+.credits{margin:0 0 20px;line-height:1.55;word-break:keep-all}
+.credits p{margin:2px 0}

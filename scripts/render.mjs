@@ -9,9 +9,9 @@ const binary=process.env.FFMPEG || (process.platform==='linux'&&process.arch==='
 if(binary.endsWith('/linux-x64/ffmpeg')) chmodSync(binary,0o755)
 GlobalFonts.registerFromPath(require.resolve('@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-700-normal.woff'),'Postal')
 export async function render(work,seconds,file){
-  const portrait=work.layout==='portrait',fps=work.fps||15
-  const w=portrait?1080:1920,h=portrait?1620:1080
-  const small=createCanvas(w,h),screen=portrait?small:createCanvas(3840,2160)
+  const station=work.layout==='station',portrait=work.layout==='portrait',fps=work.fps||15
+  const w=station?3840:portrait?1080:1920,h=station?2880:portrait?1620:1080
+  const small=createCanvas(w,h),screen=(portrait||station)?small:createCanvas(3840,2160)
   const output=small.getContext('2d')
   const world={document:{querySelector:()=>screen,createElement:()=>createCanvas(1,1)}}
   const engine=readFileSync(work.scene,'utf8').split('let playing=')[0].replaceAll('px monospace','px Postal')
@@ -30,12 +30,25 @@ export async function render(work,seconds,file){
     low+=.032*(noise-low); high+=.34*(noise-high)
     const crest=work.slug==='rainbow'?.45+.23*Math.sin(.87*t)+.22*Math.sin(.38*t+1):(1+Math.sin(1.26*t+.8*Math.sin(t*.63)))/2
     const fade=Math.min(1,t*3,(seconds-t)*3)
+    if(station){
+      const approach=Math.min(1,Math.max(0,(t-1)/8)),speed=Math.max(0,1-(t-1.9)/25)
+      const phase=2*Math.PI*(87*t+46*(t-t*t/54))
+      const rail=Math.sin(phase)*440+Math.sin(phase*2)*140
+      const brake=Math.exp(-(((t-23)/3)**2))*Math.sin(2*Math.PI*817*t+4*Math.sin(t*3))*200
+      const air=Math.exp(-(((t-27)/.85)**2))*1900
+      pcm.writeInt16LE(Math.round(fade*(low*(3600+12000*speed*approach)+high*(450+2100*speed*approach+air)+rail*approach+brake)),2*i)
+      continue
+    }
     pcm.writeInt16LE(Math.round(fade*(low*13500+high*(900+4800*crest**3))),2*i)
   }
   writeFileSync('.surf.raw',pcm)
-  const proc=spawn(binary,['-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgba','-s',w+'x'+h,'-r',String(fps),'-i','pipe:0','-f','s16le','-ar','44100','-ac','1','-i','.surf.raw','-c:v','libx264','-threads','2','-preset','veryfast','-crf','19','-maxrate',Math.floor(125000/seconds)+'k','-bufsize','3000k','-pix_fmt','yuv420p','-c:a','aac','-b:a','96k','-movflags','+faststart',file],{stdio:['pipe','inherit','inherit']})
+  const proc=spawn(binary,['-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgba','-s',w+'x'+h,'-r',String(fps),'-i','pipe:0','-f','s16le','-ar','44100','-ac','1','-i','.surf.raw','-c:v','libx264','-threads','2','-preset','veryfast','-crf','19','-maxrate',Math.floor(125000/seconds)+'k','-bufsize',station?'10000k':'3000k','-pix_fmt','yuv420p','-c:a','aac','-b:a','96k','-movflags','+faststart',file],{stdio:['pipe','inherit','inherit']})
   const done=once(proc,'close')
   for(let i=0;i<seconds*fps;i++){
+    if(station){
+      if(!proc.stdin.write(paint(i/fps,true)))await once(proc.stdin,'drain')
+      continue
+    }
     paint(i/fps,i/fps,1)
     if(!portrait)output.drawImage(screen,0,0,w,h)
     if(!proc.stdin.write(small.data())) await once(proc.stdin,'drain')

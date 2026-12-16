@@ -1,7 +1,7 @@
 'use client'
 import {useState,useRef} from 'react'
 
-export default function Prompt({text}){
+export default function Prompt({text,photo}){
  const [status,setStatus]=useState('')
  const body=useRef(null)
  async function copy(){
@@ -18,7 +18,7 @@ export default function Prompt({text}){
    }
  }
  return <details className="prompt" id="prompt" onToggle={()=>setStatus('')}>
-   <summary>이미지 프롬프트</summary>
+   <summary>{photo?'사진 기반 ASCII 제작 프롬프트':'이미지 프롬프트'}</summary>
    <p ref={body}>{text}</p>
    <div><span role="status">{status}</span><button onClick={copy}>프롬프트 복사</button></div>
  </details>
