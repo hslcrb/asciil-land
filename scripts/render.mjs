@@ -30,6 +30,11 @@ export async function render(work,seconds,file){
     low+=.032*(noise-low); high+=.34*(noise-high)
     const crest=work.slug==='rainbow'?.45+.23*Math.sin(.87*t)+.22*Math.sin(.38*t+1):(1+Math.sin(1.26*t+.8*Math.sin(t*.63)))/2
     const fade=Math.min(1,t*3,(seconds-t)*3)
+    if(work.slug==='busan'){
+      const air=.55+.2*Math.sin(.42*t)+.13*Math.sin(.84*t+1)
+      pcm.writeInt16LE(Math.round(fade*(low*(3000+4600*air)+high*(230+660*air))),2*i)
+      continue
+    }
     if(station){
       const approach=Math.min(1,Math.max(0,(t-1)/8)),speed=Math.max(0,1-(t-1.9)/25)
       const phase=2*Math.PI*(87*t+46*(t-t*t/54))
