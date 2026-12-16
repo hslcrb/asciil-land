@@ -60,7 +60,7 @@ export async function edition(w,file,live,skipFilm,art){
    return "@font-face{font-family:BusanDandiGothic;src:url(data:font/woff2;base64,"+bytes.toString('base64')+") format('woff2');font-weight:"+(300+index*200)+";font-display:swap}"
  }).join('\n')
  const heading=escape(title.text)
- const fields={COVER:stage.cover,STAGE:stageCSS(stage),TITLE:escape(w.title),HEADING:heading,SIZE:title.size/10.8,PLAN:JSON.stringify(plan),OFFSET:scrollOffset.toString(),H:height,W:width,D:seconds,AUDIO:audio,DATA:input(w.image),ENGINE:source,LINES:JSON.stringify(lines).replaceAll('<','\\u003c'),FONTS:fonts+dandi+lettering(w),LICENSE:(w.attribution||'')+'\n'+read('fonts/OFL.txt')+'\n'+read('fonts/Busan-LICENSE.txt')}
+ const fields={STAGE:stageCSS(stage),TITLE:escape(w.title),HEADING:heading,SIZE:title.size/10.8,PLAN:JSON.stringify(plan),OFFSET:scrollOffset.toString(),H:height,W:width,D:seconds,AUDIO:audio,DATA:input(w.image),ENGINE:source,LINES:JSON.stringify(lines).replaceAll('<','\\u003c'),FONTS:fonts+dandi+lettering(w),LICENSE:(w.attribution||'')+'\n'+read('fonts/OFL.txt')+'\n'+read('fonts/Busan-LICENSE.txt')}
  const html=read('scripts/studio.html').replace(/__([A-Z]+)__/g,(_,key)=>fields[key])
  write('public/studio/'+id+'.html',html)
  if(!skipFilm)await film(file,id,seconds,title,plan,lines,w.attribution,stage)

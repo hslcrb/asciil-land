@@ -80,7 +80,7 @@ const long=fitTitle('비가 그친 어느 여름날 부산역 앞 광장에서 �
 assert(long.width<=760&&long.size<65&&!long.text.includes('\n'))
 
 import {stageLayout,stageCSS} from './composition.mjs'
-for(const [width,height] of [[4,3],[3,4],[2,3],[9,16],[1,1]]){
+for(const [width,height] of [[3,4],[2,3],[9,16]]){
  for(const anchor of [0,.5,1]){
    const stage=stageLayout(width,height,{anchorX:anchor,anchorY:anchor})
    const {w,h,x,y}=stage
@@ -90,7 +90,22 @@ for(const [width,height] of [[4,3],[3,4],[2,3],[9,16],[1,1]]){
    assert(stageCSS(stage).includes('linear-gradient'))
  }
 }
-assert.equal(stageLayout(16,9).cover,false)
+// The original Gwangan layout has a dedicated title band and an uncropped frame.
+for(const [width,height] of [[4,3],[3840,2880],[1236,928],[1447,1087],[16,9],[1,1],[1001,1000]]){
+ const stage=stageLayout(width,height)
+ assert.equal(stage.cover,false)
+ assert.equal(stageCSS(stage),'')
+ assert(stage.x>=0&&stage.y>=396&&stage.x+stage.w<=1080&&stage.y+stage.h<=1206)
+ assert(Math.abs(stage.w*height-stage.h*width)<=Math.max(width,height))
+ if(width*3===height*4)assert.deepEqual([stage.x,stage.y,stage.w,stage.h],[0,396,1080,810])
+}
+for(const {slug,layout} of JSON.parse(read('works.json'))){
+ if(layout!=='station')continue
+ const html=read('studio/'+slug+'.html')
+ assert(html.includes('<canvas width="3840" height="2880"'),slug)
+ assert(!html.includes('section::after')&&!html.includes('screen.style.transform'),slug)
+ assert(read('frames/'+slug+'/index.html').includes('aspect-ratio:4/3'),slug)
+}
 assert.throws(()=>stageLayout(4,3,{anchorX:1.1}))
 for(const {slug,sceneFonts=[],sceneLicense} of JSON.parse(read('works.json')))
 for(const file of [...sceneFonts.map(f=>f+'.ttf'),sceneLicense].filter(Boolean)){

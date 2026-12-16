@@ -75,3 +75,5 @@ article,article.station{max-width:100%}
 .caption h1,.bar h1{white-space:nowrap;letter-spacing:0}
 .bar h1{text-align:center}
 .caption .start,.bar a{flex:none}
+
+.card.station img{aspect-ratio:4/3;object-fit:contain}

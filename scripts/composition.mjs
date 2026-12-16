@@ -37,14 +37,16 @@ export function scrollOffset(plan,time){
 // Canonical coordinates shared by the 1080×1920 film and the HTML player.
 export function stageLayout(width,height,options={}){
  assert(width>0&&height>0)
- const cover=width*3<=height*4
+ // Only portrait artwork extends behind the heading.
+ const cover=height>width
  const top=cover?0:396,box=1206-top
  const scale=(cover?Math.max:Math.min)(1080/width,box/height)
  const even=n=>2*Math.round(n/2)
  const w=even(width*scale),h=even(height*scale)
  const {anchorX=.5,anchorY=.5,handoff}=options
  assert([anchorX,anchorY].every(v=>v>=0&&v<=1))
- const x=even((1080-w)*anchorX),y=top+even((box-h)*anchorY)
+ const x=even((1080-w)*(cover?anchorX:.5)),y=top+even((box-h)*(cover?anchorY:.5))
+ if(!cover)assert(x>=0&&y>=top&&x+w<=1080&&y+h<=1206)
  if(cover)assert(x<=0&&y<=0&&x+w>=1080&&y+h>=1206)
  if(handoff)assert(cover&&handoff[0]>=0&&handoff[1]>handoff[0])
  const shade=cover?[[0,.86],[220,.72],[330,.65],[450,.24],[564,0]]:[]
