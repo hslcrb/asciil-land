@@ -15,6 +15,7 @@ pre b{position:absolute;right:92.5%;font:300 2.13cqw/4.074074cqw LxgwMunhaeMono;
 footer{grid-row:4;display:flex;align-items:center;justify-content:space-between;gap:2%;padding:0 4%;font:500 2.85cqw LxgwMunhaeMono}
 button{color:inherit;background:transparent;border:0;padding:0;font:inherit;cursor:pointer}
 input{accent-color:#bdbdc2;width:40%;min-width:0}
+__STAGE__
 </style>
 <main>
 <h1>__HEADING__</h1>
@@ -59,11 +60,15 @@ __LICENSE__
    pre.style.transform='translateY('+(-distance)+'px)'
  }
  function show(){
+   if(plan.handoff){
+     const [begin,end]=plan.handoff
+     qs('main').style.setProperty('--heading',Math.max(0,Math.min(1,(end-elapsed)/(end-begin))))
+   }
    paint(elapsed,elapsed,1)
    const light=Math.min(1,elapsed/1.35,(duration-elapsed)/1.1)
    screen.style.opacity=light
    screen.style.filter='brightness('+(.72+.28*light)+') saturate('+(.68+.32*light)+')'
-   screen.style.transform='scale('+(1+.016*(1-light))+')'
+   if(!__COVER__)screen.style.transform='scale('+(1+.016*(1-light))+')'
    qs('time').textContent=elapsed.toFixed(1)+'s'
    bar.value=elapsed
  }

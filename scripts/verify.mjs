@@ -78,3 +78,33 @@ for(const {title,slug,seconds=30,authorship} of JSON.parse(read('works.json'))){
 }
 const long=fitTitle('비가 그친 어느 여름날 부산역 앞 광장에서 올려다본 구름과 푸른 하늘의 기억')
 assert(long.rows.length>1&&long.rows.length*long.leading<=126)
+
+import {stageLayout,stageCSS} from './composition.mjs'
+for(const [width,height] of [[4,3],[3,4],[2,3],[9,16],[1,1]]){
+ for(const anchor of [0,.5,1]){
+   const stage=stageLayout(width,height,{anchorX:anchor,anchorY:anchor})
+   const {w,h,x,y}=stage
+   assert(stage.cover&&x<=0&&y<=0&&x+w>=1080&&y+h>=1206)
+   assert(w===1080||h===1206)
+   assert(Math.abs(w*height-h*width)<=Math.max(width,height))
+   assert(stageCSS(stage).includes('linear-gradient'))
+ }
+}
+assert.equal(stageLayout(16,9).cover,false)
+assert.throws(()=>stageLayout(4,3,{anchorX:1.1}))
+for(const file of ['FrauncesSoft.ttf','FrauncesItalic.ttf','Fraunces-OFL.txt']){
+ const bytes=readFileSync('fonts/'+file)
+ assert(bytes.equals(readFileSync('out/fonts/'+file)))
+ const data=file.endsWith('.ttf')?bytes.toString('base64'):bytes.toString().trim()
+ for(const path of ['studio/asiana.html','live/asiana/index.html']){
+   assert(read(path).includes(data),'Missing '+file+' in '+path)
+ }
+}
+for(const {slug,studio,seconds=30} of JSON.parse(read('works.json'))){
+ const html=read('studio/'+slug+'.html')
+ assert(!/__STAGE__|__COVER__/.test(html))
+ if(studio?.handoff){
+   assert(studio.handoff[1]<=seconds)
+   assert(html.includes('"handoff":'+JSON.stringify(studio.handoff)))
+ }
+}

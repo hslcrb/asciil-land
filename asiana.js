@@ -50,8 +50,8 @@ function build([sky,aircraft]){
  // Build a letterpress mask, then discard the typeset canvas. Every mark is a glyph.
  c.clearRect(0,0,960,1280)
  c.fillStyle='#fff';c.textAlign='center'
- c.font='italic 77px serif, Postal';c.fillText('Thank you',480,208)
- c.font='bold 110px sans-serif, Postal';c.fillText('ASIANA!',480,330)
+ c.font='76px FrauncesItalic';c.fillText('Thank you',480,208)
+ c.font='114px FrauncesSoft';c.fillText('ASIANA!',480,330)
  const type=c.getImageData(0,0,960,420).data
  for(let y=0;y<100;y++)for(let x=0;x<C;x++){
    let strength=0
@@ -167,12 +167,13 @@ function paint(t,raw=false){
  ctx.putImageData(frame,0,0)
 }
 function loadFlight(data,ready){
- Promise.all(data.map(url=>new Promise((resolve,reject)=>{
+ const faces=['FrauncesSoft','FrauncesItalic'].map(name=>document.fonts.load('76px '+name).then(loaded=>{if(!loaded.length)throw Error(name)}))
+ Promise.all([...faces,...data.map(url=>new Promise((resolve,reject)=>{
    const photo=new Image()
    photo.onload=()=>resolve(photo)
    photo.onerror=reject
    photo.src=url
- }))).then(ready)
+ }))]).then(results=>ready(results.slice(faces.length)))
 }
 let playing=true,time=0,last=0,zoom=1
 function tick(ms){

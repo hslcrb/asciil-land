@@ -41,3 +41,7 @@ Node 24와 Linux x64에서 npm ci 후 npm run build를 실행한다. 기본 영�
 예를 들어 빈 폴더에 busan.js를 저장하고 `node busan.js`를 실행한 뒤 생성된 busan.html을 연다. 같은 이름의 HTML이 이미 있으면 번호를 붙여 새 파일을 만든다. 인터넷 연결이나 패키지 설치는 필요 없다. 소리는 음량을 올려 시작한다.
 
 코드용 글꼴은 LXGW WenKai Mono KR Light, Regular, Medium이다. [SIL OFL 1.1](fonts/OFL.txt)에 따라 원본 WOFF2를 포함한다. 글꼴 출처는 projectnoonnu/2604-1@1.1이다.
+
+### 세로판 구도
+
+4:3 이하의 화면은 제목 뒤까지 비율을 유지하며 채웁니다. `works.json`의 `studio`에 `anchorX`, `anchorY`(기본 0.5)로 잘릴 방향을 정하고, 작품 안에 문구가 나타날 때는 `handoff: [13.3, 14.5]`처럼 제목이 사라지는 구간을 초 단위로 지정합니다. MP4와 HTML 모두 `scripts/composition.mjs`의 배치와 그라데이션을 사용합니다.

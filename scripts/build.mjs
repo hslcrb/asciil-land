@@ -1,3 +1,4 @@
+import {lettering} from './lettering.mjs'
 import {input} from './input.mjs'
 import {original,edition} from './editions.mjs'
 import {cpSync,rmSync,readFileSync,writeFileSync,mkdirSync,copyFileSync,unlinkSync} from 'node:fs'
@@ -42,6 +43,7 @@ for(const work of works){
    .replace('바람','속도').replace('4K PNG','PNG').replace('min-width:min(94vw,620px)','min-width:min(94vw,320px)')
  for(const [src,path] of [['source.js',image],['summer.js',scene]])
    live=live.replace('<script src="'+src+'"></script>',()=>'<script>'+input(path)+'</script>')
+ if(work.titleFace)live=live.replace('</style>',()=>lettering(work)+'</style>')
  if(work.attribution)live+='\n<!-- '+work.attribution+' -->'
  await edition(work,file,live,process.argv.includes('--skip-film'),art)
  write('public/live/'+slug+'/index.html',live)

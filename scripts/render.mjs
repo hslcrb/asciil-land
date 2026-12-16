@@ -1,3 +1,4 @@
+import './lettering.mjs'
 import {input} from './input.mjs'
 import {recorder} from './record.mjs'
 import {createCanvas,loadImage,GlobalFonts} from '@napi-rs/canvas'

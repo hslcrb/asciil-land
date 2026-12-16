@@ -1,5 +1,6 @@
+import {lettering} from './lettering.mjs'
 import {input} from './input.mjs'
-import {fitTitle,scrollPlan,scrollOffset} from './composition.mjs'
+import {fitTitle,scrollPlan,scrollOffset,stageLayout,stageCSS} from './composition.mjs'
 import {film} from './vertical.mjs'
 import {prepare} from './source.mjs'
 import fs from 'node:fs'
@@ -51,6 +52,9 @@ export async function edition(w,file,live,skipFilm,art){
    return "@font-face{font-family:LxgwMunhaeMono;src:url(data:font/woff2;base64,"+bytes.toString('base64')+") format('woff2');font-weight:"+(300+index*100)+";font-display:swap}"
  }).join('\n')
  const title=fitTitle(w.title),plan=scrollPlan(lines.length,seconds)
+ const stage=stageLayout(+width,+height,w.studio)
+ if(stage.handoff)plan.handoff=stage.handoff
+ title.face=w.titleFace
  if(w.titleRows){
    if(w.titleRows.join(' ')!==w.title)throw Error('Title mismatch')
    Object.assign(title,{rows:['《'+w.titleRows[0],w.titleRows[1]+'》'],size:54,leading:60})
@@ -60,8 +64,11 @@ export async function edition(w,file,live,skipFilm,art){
    const bytes=fs.readFileSync('fonts/Busan'+key+'.woff2')
    return "@font-face{font-family:BusanDandiGothic;src:url(data:font/woff2;base64,"+bytes.toString('base64')+") format('woff2');font-weight:"+(300+index*200)+";font-display:swap}"
  }).join('\n')
- const fields={TITLE:escape(w.title),HEADING:title.rows.map(escape).join('<br>'),SIZE:title.size/10.8,PLAN:JSON.stringify(plan),OFFSET:scrollOffset.toString(),H:height,W:width,D:seconds,AUDIO:audio,DATA:input(w.image),ENGINE:source,LINES:JSON.stringify(lines).replaceAll('<','\\u003c'),FONTS:fonts+dandi,LICENSE:(w.attribution||'')+'\n'+read('fonts/OFL.txt')+'\n'+read('fonts/Busan-LICENSE.txt')}
+ const heading=w.titleFace==='Fraunces'?
+   '《<span class="salute">'+escape(w.titleRows[0])+'</span><br><span class="nameplate">'+escape(w.titleRows[1])+'</span>》':
+   title.rows.map(escape).join('<br>')
+ const fields={COVER:stage.cover,STAGE:stageCSS(stage),TITLE:escape(w.title),HEADING:heading,SIZE:title.size/10.8,PLAN:JSON.stringify(plan),OFFSET:scrollOffset.toString(),H:height,W:width,D:seconds,AUDIO:audio,DATA:input(w.image),ENGINE:source,LINES:JSON.stringify(lines).replaceAll('<','\\u003c'),FONTS:fonts+dandi+lettering(w),LICENSE:(w.attribution||'')+'\n'+read('fonts/OFL.txt')+'\n'+read('fonts/Busan-LICENSE.txt')}
  const html=read('scripts/studio.html').replace(/__([A-Z]+)__/g,(_,key)=>fields[key])
  write('public/studio/'+id+'.html',html)
- if(!skipFilm)await film(file,id,seconds,title,plan,lines,w.attribution)
+ if(!skipFilm)await film(file,id,seconds,title,plan,lines,w.attribution,stage)
 }

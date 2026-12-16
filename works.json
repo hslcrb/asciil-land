@@ -27,6 +27,14 @@
     "authorship": {
       "human": "기획과 연출 · 원본 촬영 tjdarmstadt",
       "generative": "항공기 재구성 · 노을과 별밤 · ASCII 비행 · 합성음"
+    },
+    "titleFace": "Fraunces",
+    "studio": {
+      "anchorY": 0,
+      "handoff": [
+        13.3,
+        14.5
+      ]
     }
   },
   {
@@ -64,6 +72,9 @@
     "authorship": {
       "human": "수학여행 사진 제공 · 기억과 연출",
       "generative": "은하수 원화 재구성 · ASCII 변환 · 움직임 · 합성음"
+    },
+    "studio": {
+      "anchorX": 0.76
     }
   },
   {
@@ -82,6 +93,9 @@
     "authorship": {
       "human": "작가 직접 촬영 · 연출",
       "generative": "ASCII 변환 · 구름 움직임 · 합성음"
+    },
+    "studio": {
+      "anchorX": 0.08
     }
   },
   {
@@ -100,6 +114,9 @@
     "authorship": {
       "human": "작가 제공 사진 · 연출",
       "generative": "ASCII 변환 · 열차와 승객 움직임 · 합성음"
+    },
+    "studio": {
+      "anchorX": 0
     }
   },
   {
