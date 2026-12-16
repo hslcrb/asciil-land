@@ -40,10 +40,10 @@ export async function original(w){
  write('public/'+path,buf)
  return {path:'/'+path,width:img.width,height:img.height,size:buf.length,exif}
 }
-export async function edition(w,file,live,skipFilm=false){
+export async function edition(w,file,live,skipFilm,art){
  const id=w.slug,seconds=w.seconds??30
  const audio=execFileSync(binary,['-loglevel','error','-i',file,'-vn','-c:a','copy','-movflags','frag_keyframe+empty_moov','-f','mp4','pipe:1'],{maxBuffer:8000000}).toString('base64')
- const {js,source,lines,height,width}=await prepare(w,live,audio)
+ const {js,source,lines,height,width}=await prepare(w,live,audio,art)
  write('public/code/'+id+'.js',js)
  const fonts=['Light','Regular','Medium'].map((name,index)=>{
    const bytes=fs.readFileSync('fonts/'+name+'.woff2')

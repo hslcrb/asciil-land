@@ -43,7 +43,7 @@ export async function film(file,id,seconds,title,plan,lines){
  p.fillStyle='#f0eff1';p.textAlign='center';p.textBaseline='middle'
  title.rows.forEach((text,i)=>p.fillText(text,516,title.center+(i-(title.rows.length-1)/2)*title.leading))
  const fade=createCanvas(1080,plan.view),f=fade.getContext('2d'),g=f.createLinearGradient(0,0,0,plan.view)
- for(const [n,a] of [[0,1],[.14,0],[.78,0],[1,1]])g.addColorStop(n,'rgba(11,11,12,'+a+')')
+ for(const [n,a] of [[0,1],[.07,1],[.30,0],[.70,0],[.93,1],[1,1]])g.addColorStop(n,'rgba(11,11,12,'+a+')')
  f.fillStyle=g;f.fillRect(0,0,1080,plan.view)
  const tmp=[panel,fade].map((cv,i)=>{const name='.studio-'+i+'.png';fs.writeFileSync(name,cv.toBuffer('image/png'));return name})
  const out='public/'+id+'-studio.mp4',fps=String(plan.fps)

@@ -14,6 +14,10 @@ const rgb=(r,g,b)=>'rgb('+Math.round(r)+','+Math.round(g)+','+Math.round(b)+')';
 function cell(c,n,ch,r,g,b,tint=.56){
   const x=n%W*dx,y=floor(n/W)*dy;
   letters[n]=ch;
+  if(typeof recordedInk!=="undefined"){
+    recordedInk[n]=Math.min(255,Math.max(0,Math.round(r)))|(Math.min(255,Math.max(0,Math.round(g)))<<8)|(Math.min(255,Math.max(0,Math.round(b)))<<16);
+    recordedStyle[n]=tint>.6?1:0
+  }
   c.fillStyle=rgb(r*tint,g*tint,b*tint);
   c.fillRect(x,y,dx,dy);
   c.fillStyle=rgb(r*1.52,g*1.52,b*1.52);

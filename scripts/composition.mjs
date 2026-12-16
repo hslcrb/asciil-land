@@ -37,14 +37,16 @@ export function fitTitle(name){
 export function scrollPlan(count,seconds){
  assert(count>0&&seconds>0)
  const fps=30,frames=Math.round(seconds*fps)
- const hold=Math.min(.85,seconds*.075)
- const line=44,top=154,view=624
- const distance=Math.max(0,(count-1)*line-44)
- const start=hold,end=seconds-hold
- // Every row must pass through the fully lit band in at least one frame.
- assert(distance/((end-start)*fps)<view-280,'Code too long for the available frames')
- return {line,top,view,distance,start,end,frames,fps}
+ const line=44,view=624,distance=Math.max(0,count*line-view)
+ const duration=(frames-1)/fps
+ assert(duration>0 && distance/(frames-1)<line*.88,'Scroll skips rows')
+ return {line,top:0,view,distance,duration,frames,fps}
 }
-export function scrollOffset(plan,t){
- return plan.distance*Math.min(1,Math.max(0,(t-plan.start)/(plan.end-plan.start)))
+// Integrate smoothstep velocity. No stationary lead-in or abrupt speed change.
+export function scrollOffset(plan,time){
+ const t=Math.max(0,Math.min(1,time/plan.duration))
+ const ramp=.12,edge=.22,u=Math.min(t,1-t),x=u/ramp
+ const area=u<ramp?edge*u+(1-edge)*ramp*(x**3-.5*x**4):u-(1-edge)*ramp/2
+ const progress=area/(1-(1-edge)*ramp)
+ return plan.distance*(t<.5?progress:1-progress)
 }

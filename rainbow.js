@@ -84,6 +84,7 @@ function paint(t,air,strength){
    const r=channel(0),g=channel(1),b=channel(2)
    if(mark<0)mark=min(17,((r+g*2+b)*.016+hash(n)*1.6)|0)
    const mask=masks[mark];letters[n]=glyphs[mark]
+   if(typeof recordedInk!=="undefined")recordedInk[n]=r|(g<<8)|(b<<16)
    let off=row+i*6,k=0
    for(let cy=0;cy<12;cy++,off+=3834)for(let cx=0;cx<6;cx++){
     const a=mask[k++]

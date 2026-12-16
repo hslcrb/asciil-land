@@ -1,4 +1,4 @@
-import {createHash} from 'node:crypto'
+import {recorder} from './record.mjs'
 import {createCanvas,loadImage,GlobalFonts} from '@napi-rs/canvas'
 import {readFileSync,writeFileSync,chmodSync,statSync} from 'node:fs'
 import {spawn} from 'node:child_process'
@@ -14,16 +14,17 @@ export async function render(work,seconds,file){
   const w=station?3840:portrait?1080:1920,h=station?2880:portrait?1620:1080
   const small=createCanvas(w,h),screen=(portrait||station)?small:createCanvas(3840,2160)
   const output=small.getContext('2d')
-  const world={document:{querySelector:()=>screen,createElement:()=>createCanvas(1,1)}}
+  const recording=recorder(work,screen)
+  const world={recording,document:{querySelector:()=>screen,createElement:()=>createCanvas(1,1)}}
   const engine=readFileSync(work.scene,'utf8').split('let playing=')[0].replaceAll('px monospace','px Postal')
-  const track=createHash("sha256")
-  function capture(chars){ track.update(Array.isArray(chars)?chars.join(""):chars) }
-  const {build,paint,grid}=vm.runInNewContext(engine+'\n;({build,paint,grid:()=>typeof cells==="undefined"?letters:cells})',world)
+  const {capture}=recording
+  const {build,paint,grid}=vm.runInNewContext('const recordedInk=recording.ink,recordedStyle=recording.styles;\n'+engine+'\n;({build,paint,grid:()=>typeof cells==="undefined"?letters:cells})',world)
   if(work.textGrid)build(JSON.parse(readFileSync(work.image,'utf8').split('source=')[1].trim().slice(0,-1)))
   else {
   const image=readFileSync(work.image,'utf8').split('base64,')[1].split('"')[0]
   build(await loadImage(Buffer.from(image,'base64')))
   }
+  if(work.slug==="platform")recording.save()
   // Filtered noise with two slow swells. No external sound recordings.
   const pcm=Buffer.alloc(44100*seconds*2)
   let seed=71,low=0,high=0
@@ -54,6 +55,7 @@ export async function render(work,seconds,file){
   const done=once(proc,'close')
   for(let i=0;i<seconds*fps;i++){
     if(station){
+      recording.reset()
       const raw=paint(i/fps,true)
       capture(grid())
       if(!proc.stdin.write(raw))await once(proc.stdin,'drain')
@@ -67,7 +69,7 @@ export async function render(work,seconds,file){
   }
   proc.stdin.end()
   if((await done)[0]!==0||statSync(file).size<1024)throw Error('Encoding failed')
-  const digest=track.digest('hex')
+  const result=recording.finish(),digest=result.digest
   console.log(work.slug,seconds*fps,'frames',digest)
-  return digest
+  return result
 }

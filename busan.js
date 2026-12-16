@@ -19,6 +19,7 @@ function clearance(x,y){
 }
 function draw(n,r,g,b,symbol){
  cells[n]=symbol
+ if(typeof recordedInk!=="undefined"){recordedInk[n]=r|(g<<8)|(b<<16);recordedStyle[n]=sky[n]}
  const a=mask[symbol]
  let p=(n/cols|0)*46080+n%cols*6,k=0
  const offset=sky[n]?4096:0

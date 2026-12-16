@@ -17,10 +17,8 @@ write('public/works.json',JSON.stringify(works))
 for(const work of works){
  const {slug,cover,scene,image,title}=work,seconds=work.seconds??30
  const file='public/'+slug+'.mp4'
- if(!process.argv.includes('--reuse')) {
-   await render(work,seconds,file)
-   unlinkSync('.surf.raw')
- }
+ const art=await render(work,seconds,file)
+ unlinkSync('.surf.raw')
  copyFileSync(cover,'public/'+cover)
  let page=read('scripts/player.html').replace('__TITLE__',title).replace('__SECONDS__',seconds)
  if(work.layout==='station')page=page.replaceAll('16/9','4/3')
@@ -39,6 +37,6 @@ for(const work of works){
    .replace('바람','속도').replace('4K PNG','PNG').replace('min-width:min(94vw,620px)','min-width:min(94vw,320px)')
  for(const [src,path] of [['source.js',image],['summer.js',scene]])
    live=live.replace('<script src="'+src+'"></script>',()=>'<script>'+read(path)+'</script>')
- await edition(work,file,live,process.argv.includes('--skip-film'))
+ await edition(work,file,live,process.argv.includes('--skip-film'),art)
  write('public/live/'+slug+'/index.html',live)
 }

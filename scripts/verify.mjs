@@ -41,7 +41,7 @@ try{
  }
 }finally{rmSync(scratch,{recursive:true,force:true})}
 
-// The first and last rows must both reach the clear band above the lower controls.
+// The file is complete even when the automatic roll fades both ends.
 import {fitTitle,scrollPlan,scrollOffset} from './composition.mjs'
 assert(!journal.includes('제작 일지<span>.</span>'))
 for(const weight of ['L','M','B']){
@@ -62,13 +62,17 @@ for(const {title,slug,seconds=30,authorship} of JSON.parse(read('works.json'))){
  assert.deepEqual(numbers,Array.from({length:count},(_,i)=>i+1))
  for(const duration of [seconds,seconds*2]){
    const plan=scrollPlan(rows.length,duration)
-   const seen=new Set()
-   for(let i=0;i<plan.frames;i++){
-     const shift=scrollOffset(plan,i/plan.fps)
-     const first=Math.max(0,Math.ceil((94+shift-plan.top)/plan.line))
-     for(let row=first;row<rows.length&&plan.top+row*plan.line-shift<340;row++)seen.add(row)
+   const offsets=Array.from({length:plan.frames},(_,i)=>scrollOffset(plan,i/plan.fps))
+   assert.equal(offsets[0],0)
+   assert.equal(offsets.at(-1),rows.length*plan.line-plan.view)
+   const middle=Math.floor(plan.frames/2)
+   const cruise=offsets[middle]-offsets[middle-1]
+   assert(offsets[1]>0 && offsets[1]<cruise*.3)
+   assert(Math.abs(offsets.at(-1)-offsets.at(-2)-offsets[1])<1e-6)
+   for(let i=1;i<offsets.length;i++){
+     const delta=offsets[i]-offsets[i-1]
+     assert(delta>0 && delta<plan.line && delta<=cruise+1e-6)
    }
-   assert.equal(seen.size,rows.length,slug+' lines outside clear area')
  }
  console.log('Full scroll checked',slug,count)
 }

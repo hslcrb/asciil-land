@@ -31,6 +31,7 @@ function build(data){
 }
 function stamp(i,code,r,g,b){
  cells[i]=code
+ if(typeof recordedInk!=="undefined")recordedInk[i]=r|(g<<8)|(b<<16)
  let k=floor(i/C)*W*12+i%C*6
  const mask=glyph[code]
  for(let j=0;j<72;j+=6,k+=W-6)for(let a=j;a<j+6;a++){
