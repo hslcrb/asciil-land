@@ -37,6 +37,23 @@ export async function render(work,seconds,file){
     low+=.032*(noise-low); high+=.34*(noise-high)
     const crest=work.slug==='rainbow'?.45+.23*Math.sin(.87*t)+.22*Math.sin(.38*t+1):(1+Math.sin(1.26*t+.8*Math.sin(t*.63)))/2
     const fade=Math.min(1,t*3,(seconds-t)*3)
+    if(work.slug==='hillside'){
+      const phase=2*Math.PI*t/seconds
+      const breeze=.5+.32*Math.sin(phase*2-2.8)+.13*Math.cos(phase*3)
+      const leaves=(high-low)*(.55+.35*Math.sin(phase*9)+.1*Math.cos(phase*21))
+      const air=low*(2200+4100*breeze)+leaves*(530+2400*breeze)
+      let birds=0
+      for(const start of [3.33,3.64,4.05,16.2,16.51,23.7,24.17]){
+        const age=t-start
+        if(age>0&&age<.22){
+          const pitch=2040+230*Math.sin(start*4)
+          const trill=pitch*age+1200*age*age-6400*age**3
+          birds+=Math.sin(Math.PI*age/.22)**2*Math.sin(2*Math.PI*trill)
+        }
+      }
+      pcm.writeInt16LE(Math.round(fade*(air+birds*320)),2*i)
+      continue
+    }
     if(work.slug==='gwangan'){
       const swell=.5+.25*Math.sin(t*1.68+.7*Math.sin(.72*t))+.22*Math.cos(2.32*t)
       const wash=low*(7200+6100*swell)+high*(260+1800*swell**4)

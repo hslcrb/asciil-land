@@ -26,9 +26,9 @@ export default async function Work({params}){
  <p>{asset.width} × {asset.height}　·　{asset.path.split('.').pop().toUpperCase()}　·　{Math.round(asset.size/1024)} KB</p>
  <h3>EXIF</h3>{asset.exif.length?<dl>{asset.exif.map(([k,v])=><div key={k}><dt>{k}</dt><dd>{String(v)}</dd></div>)}</dl>:<p>원본 파일에 EXIF 촬영 정보가 없습니다.</p>}
  <a download href={asset.path}>↓ 원본 저장</a></details>}
- {work.illustration&&<details className="original"><summary>사진을 바탕으로 그린 은하수 원화</summary>
+ {work.illustration&&<details className="original"><summary>{work.illustrationLabel||'사진을 바탕으로 그린 은하수 원화'}</summary>
  <a href={work.illustration}><img loading="lazy" src={work.illustration} alt={work.alt}/></a>
- <a download href={work.illustration}>↓ 생성 원화 PNG 저장</a></details>}
+ <a download href={work.illustration}>↓ {work.illustrationLabel?'재구성 이미지':'생성 원화'} PNG 저장</a></details>}
  <div className="credits">{work.origin&&<p>{work.origin} · 3840 × 2880</p>}<p>작가 제공 크레딧 · {work.credit}</p></div>
  <Prompt text={work.prompt} photo={!!work.origin}/>
  </article>
